@@ -1,0 +1,22 @@
+<div class="span-all">
+<div class="titleblock">
+<div class="title">数据挖掘导论课程报告</div>
+<div class="authors">
+<span class="au">{{m1.name}}</span>
+</div>
+<div class="affil">
+<div class="an">计算机学院</div>
+<div>学号：{{m1.id}}</div>
+</div>
+</div>
+
+<div class="abstract">
+<p class="noindent"><span class="abs-hd">摘要：</span>本文完成《数据挖掘导论》2026 课程大作业的四个必做任务与拓展一（跨模态异常检测），对每个任务给出形式化定义、数据处理、方法设计与定量评估。<b>任务一</b>在统一评测框架下比较 7 种图像表示（像素、手工特征、4 种预训练主干及拼接）、4 种后处理与 5 种聚类算法，DINOv2-S（center_l2）+ KMeans 取得 ACC = NMI = ARI = 1.000，并由内部指标在无标签条件下独立选出 <i>K</i> = 6；提出的"噪声边际"实验（<i>σ</i>*）区分了在 ACC 上饱和的表示，ConvNeXt-Tiny 噪声边际最大（0.25）、ResNet50-L34 轮廓系数最高（0.736）。<b>任务二</b>在 hazelnut / zipper 上实现 15 个检测器（无监督 kNN、全局 Mahalanobis、PaDiM；有监督线性探针、微调 ResNet18；分数级融合），全部模型选择在 5 折交叉验证上完成、测试集仅评估一次：微调 ResNet18 取得 AUROC = AUPRC = F1 = 1.000（两类共 30 个异常全部检出、0 误报），Grad-CAM 高响应与真实缺陷位置吻合；无监督最优为 kNN[ConvNeXt-Tiny]（AUROC 0.955）。<b>任务三</b>对 26 200 行气象序列做数据审计，以"残差锚定"目标（预测相对持久性基线的变化量）统一比较 Ridge、LightGBM、MLP、1D-CNN、LSTM、Transformer 与集成：LightGBM 最优（RMSE 3.2026 ppm、MAE 1.7549 ppm、<i>R</i><sup>2</sup> = 0.9799，较持久性基线 RMSE 降低 5.36%），并给出 90% 预测区间（测试覆盖率 92.2%）与系统的误差分析。<b>任务四</b>仅在 1 839 例正常样本上训练，实现 12 种单类检测器与 2 种分数级集成：Isolation Forest 取得 AUROC 0.9797、AUPRC 0.7959、TPR@FPR5% 0.9362、F1 0.601，z-score 集成把 F1 提到 0.635。<b>拓展一</b>从"正常性建模"的统一视角比较图像与表格异常检测，提出"模态适配层 → 共享正常性编码层（UniSVDD）→ 共形决策层"的三层框架：共享主干在三个数据集上均优于独立编码器（thyroid AUROC 0.817 对 0.759），统一共形决策层在名义 <i>α</i> = 0.05 下使多数检测器的实际 FPR 落在 0.044–0.060，并如实报告了可交换性条件被破坏时的失效情形。</p>
+<p class="noindent kw"><b>关键词：</b>图像聚类；异常检测；时间序列预测；单类分类；共形预测；跨模态学习</p>
+</div>
+
+<div class="abstract-en">
+<p class="noindent"><span class="abs-hd">ABSTRACT：</span>This report presents the four mandatory tasks and Extension 1 (cross-modal anomaly detection) of the 2026 Introduction to Data Mining course project. <b>Task 1</b> compares 7 image representations (pixel, handcrafted, four pretrained backbones and their concatenation), 4 post-processing operators and 5 clustering algorithms under one protocol: DINOv2-S (center_l2) with KMeans reaches ACC = NMI = ARI = 1.000, and the internal indices independently select K = 6; a "noise margin" (σ*) experiment separates representations that all saturate on ACC, with ConvNeXt-Tiny being the most robust (σ* = 0.25) and ResNet50-L34 the best in silhouette (0.736). <b>Task 2</b> implements 15 detectors on hazelnut / zipper (unsupervised kNN, global Mahalanobis, PaDiM; supervised linear probe, fine-tuned ResNet18; score-level fusion). All model selection is done by 5-fold cross-validation and the test set is scored once: the fine-tuned ResNet18 achieves AUROC = AUPRC = F1 = 1.000 (all 30 anomalies detected, no false alarm), its Grad-CAM responses coincide with the true defects, and the best unsupervised detector is kNN[ConvNeXt-Tiny] (AUROC 0.955). <b>Task 3</b> audits the 26,200-row weather series and introduces a residual-anchored target (the change relative to the persistence baseline) to compare Ridge, LightGBM, MLP, 1D-CNN, LSTM, Transformer and an ensemble: LightGBM is best (RMSE 3.2026 ppm, MAE 1.7549 ppm, <i>R</i><sup>2</sup> = 0.9799, 5.36% RMSE reduction over persistence), with 90% prediction intervals (92.2% test coverage) and a detailed error analysis. <b>Task 4</b> trains only on 1,839 normal records and compares 12 one-class detectors plus 2 score ensembles: Isolation Forest obtains AUROC 0.9797, AUPRC 0.7959, TPR@FPR5% 0.9362 and F1 0.601, while the z-score ensemble raises F1 to 0.635. <b>Extension 1</b> analyses the similarities and differences between image and tabular anomaly detection and proposes a three-layer unified framework — modality adapter, shared normality encoder (UniSVDD) and conformal decision layer: the shared trunk outperforms separate encoders on all three datasets (thyroid AUROC 0.817 vs 0.759), and the unified conformal layer keeps the realised FPR of most detectors at 0.044–0.060 under a common nominal α = 0.05 (failures caused by violated exchangeability are reported as well).</p>
+<p class="noindent kw"><b>KEYWORDS：</b>image clustering; anomaly detection; time-series forecasting; one-class classification; conformal prediction; cross-modal learning</p>
+</div>
+</div>

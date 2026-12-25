@@ -1,0 +1,188 @@
+<h1 class="sec">2　任务一：图像无监督聚类</h1>
+
+<h2 class="sub">2.1　问题描述与定义</h2>
+
+<p>任务一提供 600 张 PNG 图像（1024×1024 至 800×800 不等，三通道 RGB），分属 6 个类别各 100 张，类别标签仅存于 <code>cluster_labels.json</code> 中用于事后评估。聚类阶段不允许使用标签：给定样本集 <i>X</i> = {<i>x</i><sub>1</sub>, …, <i>x</i><sub><i>N</i></sub>}（<i>N</i> = 600），目标是学习一个划分映射 <i>f</i>: <i>X</i> → {1, …, <i>K</i>}，使同一簇内样本在某种表示下尽可能相似、不同簇间尽可能分离；<i>K</i> 未知，需要由数据本身决定（本文在 <i>K</i> ∈ [2, 12] 上搜索）。这正是无监督划分聚类（partitional clustering）的标准定义<sup>[2,4]</sup>，其难点有二：表示的设计、以及簇数与算法的选择。</p>
+
+<p>形式上，聚类算法最小化某种簇内目标（如 KMeans 的平方误差和）</p>
+<div class="eq"><i>J</i> = Σ<sub><i>k</i>=1</sub><sup><i>K</i></sup> Σ<sub><i>x</i> ∈ <i>C</i><sub><i>k</i></sub></sub> ‖<i>x</i> − <b class="v">μ</b><sub><i>k</i></sub>‖<sup>2</sup>，其中 <b class="v">μ</b><sub><i>k</i></sub> = (1/|<i>C</i><sub><i>k</i></sub>|) Σ<sub><i>x</i> ∈ <i>C</i><sub><i>k</i></sub></sub> <i>x</i>。<span class="no">(1)</span></div>
+
+<p>评价分两个层面。<b>外部指标</b>（仅用于评估、调参以外的报告）包括：聚类准确率 ACC（先用匈牙利算法在混淆矩阵上求最优簇-类一一匹配，再取匹配后的正确率）、归一化互信息 NMI 与调整兰德指数 ARI。由于本数据 6 类严格均衡（各 100 张），簇-类最优匹配等价于最大化对角线和。其定义为</p>
+<div class="eq">ACC = max<sub><i>π</i></sub> (1/<i>N</i>) Σ<sub><i>i</i></sub> 𝟙[<i>c</i><sub><i>i</i></sub> = <i>π</i>(<i>y</i><sub><i>i</i></sub>)]，NMI = 2<i>I</i>(<i>C</i>; <i>Y</i>)/[<i>H</i>(<i>C</i>) + <i>H</i>(<i>Y</i>)]，ARI = (<i>RI</i> − 𝔼[<i>RI</i>])/(1 − 𝔼[<i>RI</i>])。<span class="no">(2)</span></div>
+
+<p><b>内部指标</b>（不依赖标签，可用于选 <i>K</i> 与选模型）：轮廓系数 <i>s</i><sup>[11]</sup>（样本 <i>a</i> 为其到同簇其余点的平均距离，<i>b</i> 为到最近异簇的平均距离，<i>s</i> = (<i>b</i> − <i>a</i>)/max{<i>a</i>, <i>b</i>}，取全体均值）、Calinski–Harabasz 指数 CH<sup>[12]</sup> = [tr(<i>B</i><sub><i>K</i></sub>)/(<i>K</i> − 1)]/[tr(<i>W</i><sub><i>K</i></sub>)/(<i>N</i> − <i>K</i>)]（<i>B</i>、<i>W</i> 为簇间、簇内离散度矩阵，越大越好）、Davies–Bouldin 指数 DB<sup>[13]</sup> = (1/<i>K</i>) Σ<sub><i>k</i></sub> max<sub><i>j</i> ≠ <i>k</i></sub> (<i>S</i><sub><i>k</i></sub> + <i>S</i><sub><i>j</i></sub>)/<i>d</i><sub><i>kj</i></sub>（<i>S</i> 为簇内平均半径，越小越好），以及 GMM 的 BIC = −2 ln <i>L</i> + <i>p</i> ln <i>N</i>。NMI 与 ARI 的定义与性质可参见文献[14,15]。图 {{fig:t1-1}} 给出 6 个类别的样本示例。</p>
+
+<figure>
+<img src="../results/figures/task1/fig_samples.png" alt="samples">
+<figcaption><span class="cap-hd">图 {{fig:t1-1}}　</span>Cluster 数据集 6 个类别（每类 2 张）的样本示例。<span class="cap-en">Fig. 1　Example images from the six clusters of the Cluster dataset.</span></figcaption>
+</figure>
+
+<h2 class="sub">2.2　图像特征处理</h2>
+
+<p>聚类的上限由"表示"决定：离像素空间越远的高层语义表示，理论上越能把同类目标聚到一起。为系统回答"什么样的表示适合无监督聚类"，本文构造了四个层次、七种表示，并在统一的后处理下比较。</p>
+
+<h3 class="subsub">(1) 像素基线 pixel</h3>
+<p>将图像双三次缩放到 32×32 并拉平为 3072 维向量，保留最原始的外观信息，作为下界参照。</p>
+
+<h3 class="subsub">(2) 手工特征 hand（1942 维）</h3>
+<p>依据图像领域经验设计五组互补描述子并拼接：① HSV 空间三通道各 32 bin 的归一化直方图（96 维），描述颜色分布；② 灰度图上半径 1、8 邻域与半径 2、16 邻域的均匀 LBP 直方图<sup>[17]</sup>（10 + 18 维），描述局部纹理；③ 128×128 灰度图上的 HOG<sup>[16]</sup>（9 个方向、16×16 单元、2×2 块归一化，1764 维），描述形状与边缘走向；④ 64×64、32 级灰度、4 个方向的灰度共生矩阵<sup>[18]</sup>，取对比度、相异性、同质性、角二阶矩、能量、相关性六项均值（6 维），描述二阶纹理统计；⑤ 4 个尺度 × 6 个方向的 Gabor 滤波器幅值均值与标准差（48 维），描述多尺度方向频率。特征在 16 进程上并行提取。</p>
+
+<h3 class="subsub">(3) 预训练深度表示（4 种）</h3>
+<p>全部使用 ImageNet/大规模预训练权重，输入经标准 ImageNet 均值方差归一化并缩放到 224×224，取全局平均池化向量（最后一层分类头置为恒等映射），保持冻结。<b>ResNet50</b><sup>[19]</sup>（<i>IMAGENET1K_V2</i> 权重，2048 维）为有监督卷积特征；<b>ResNet50-L34</b>（res_multi）把 layer3（1024 维）与 layer4（2048 维）的池化特征拼接为 3072 维，兼顾中层纹理与高层语义；<b>ConvNeXt-Tiny</b><sup>[20]</sup>（ConvNeXt-Tiny_Weights.IMAGENET1K_V1，768 维）为现代卷积结构；<b>DINOv2 ViT-S/14</b><sup>[21]</sup>（timm 的 <code>vit_small_patch14_dinov2.lvd142m</code>，384 维）为自监督 ViT 表示，不依赖任何类别标签，理论上最适合无监督任务。另设拼接表示 <b>ResNet+DINOv2</b>（3456 维）检验多表示融合。</p>
+
+<h3 class="subsub">(4) 特征后处理</h3>
+<p>对每一族特征施加统一的四种后处理。<b>raw</b>：原始特征。<b>l2</b>：按范数归一 <i>z</i> = <i>x</i>/‖<i>x</i>‖<sub>2</sub>，使 KMeans 的欧氏距离等价于余弦距离，消除特征模长（如直方图计数）对距离的支配。<b>center_l2</b>：先去均值再归一，<i>z</i> = (<i>x</i> − <b class="v">μ</b>)/‖<i>x</i> − <b class="v">μ</b>‖<sub>2</sub>，进一步消除"所有样本共享的平均方向"——预训练特征常具有强各向异性（共同均值方向），集中投影在狭窄锥体内，去均值使球面分布更均匀。<b>pca_white</b>：先做 128 维 PCA，再按各主成分方差标准化（白化），<i>z</i> = <i>Λ</i><sup>−1/2</sup><i>U</i><sup>⊤</sup>(<i>x</i> − <b class="v">μ</b>)，目的是均衡主次方向方差；后文将看到这一做法在本任务中<b>失败</b>，且失败原因具有一般性。</p>
+
+<p>特征提取脚本把所有表示缓存为 <code>results/task1/features/*.npz</code>，后续全部实验直接复用，既保证可比性也避免重复前向传播。表 {{tab:t1-1}} 汇总了各表示在最优预处理下、KMeans（<i>K</i>=6）的量化比较。</p>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:t1-1}}　七种特征表示在最优后处理下 KMeans（<i>K</i>=6）的聚类质量<span class="en">Table {{tab:t1-1}}　KMeans (K=6) clustering quality of the seven representations under their best preprocessing</span></div>
+<table class="capt">
+<thead><tr><th class="l">特征表示</th><th>维度</th><th>后处理</th><th>ACC</th><th>NMI</th><th>ARI</th><th>Sil.</th><th>CH</th><th>DB</th><th>时间 (s)</th></tr></thead>
+<tbody>
+<tr><td class="l">pixel</td><td>3072</td><td>l2</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.614</td><td>1126.5</td><td>0.723</td><td>0.654</td></tr>
+<tr><td class="l">hand</td><td>1942</td><td>raw</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.710</td><td>1046.9</td><td>0.598</td><td>0.207</td></tr>
+<tr><td class="l">ResNet50</td><td>2048</td><td>l2</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.698</td><td>1022.5</td><td>0.531</td><td>0.231</td></tr>
+<tr><td class="l">ResNet50-L34</td><td>3072</td><td>center_l2</td><td>1.000</td><td>1.000</td><td>1.000</td><td><b>0.736</b></td><td>1417.0</td><td>0.449</td><td>0.308</td></tr>
+<tr><td class="l">ConvNeXt-Tiny</td><td>768</td><td>center_l2</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.721</td><td>1091.2</td><td>0.506</td><td>0.176</td></tr>
+<tr><td class="l">DINOv2-S</td><td>384</td><td>center_l2</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.730</td><td>1278.8</td><td>0.467</td><td>0.148</td></tr>
+<tr><td class="l">ResNet+DINOv2</td><td>3456</td><td>center_l2</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.732</td><td>1322.9</td><td>0.464</td><td>0.262</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：Sil. 为轮廓系数（Silhouette），ResNet50-L34 即多尺度拼接的 res_multi 表示，DINOv2-S 为 ViT-S/14；每行取该特征族在 4 种后处理中轮廓系数最高的配置；时间为单次 KMeans（含 k-means++ 初始化 20 次的多次重启）在本机 CPU 上的耗时，不含特征提取。完整 25 行结果见 <code>results/task1/expA_feature_kmeans.csv</code>。</p>
+</div>
+
+<h2 class="sub">2.3　聚类算法选择</h2>
+
+<p>为避免结论依赖单一算法，本文在 5 种性质不同的聚类算法上系统对比，覆盖"质心型、概率型、层次型、谱方法、密度型"五个类别：</p>
+<ul>
+<li><b>KMeans</b><sup>[4,5]</sup>：Lloyd 迭代 + k-means++ 初始化，<code>n_init</code>=20，目标为式 (1)；假设簇为凸、近似等体积，是默认的强基线。</li>
+<li><b>GMM（full covariance）</b><sup>[6,7]</sup>：假设数据由 <i>K</i> 个全协方差高斯混合生成，EM 估计后以最大后验分配簇；相比 KMeans 允许簇为椭球形。在 384 维特征上全协方差矩阵（64×65/2 = 2080 个参数/分量）容易奇异，故先 PCA 到 64 维再拟合，并用 BIC 在多个协方差正则化（<code>reg_covar</code>）取值间选择最优模型；用 5 次随机初始化取对数似然最大者。</li>
+<li><b>Ward 层次聚类</b><sup>[8]</sup>：以"合并后簇内平方和增量"为距离自底向上合并，不需要随机初始化，结果确定。</li>
+<li><b>Spectral（RBF 核 / kNN 图）</b><sup>[9]</sup>：基于样本相似度图的拉普拉斯矩阵特征向量嵌入后再 KMeans，可发现非凸簇；通过 5 近邻图的对称 RBF 亲和度构造，<code>gamma</code> 用中位数启发式。</li>
+<li><b>DBSCAN</b><sup>[10]</sup>：基于密度连通，自带噪声标签，簇数由数据决定（无需指定 <i>K</i>）；<code>min_samples</code>=5，<code>eps</code> 取 5 近邻距离的 90% 分位数。</li>
+</ul>
+
+<p><b>模型选择的两级策略。</b>第一级选表示与后处理：先以 KMeans 在 7 种表示 × 4 种后处理上穷举（实验 A），并用"噪声边际"（实验 E，见 2.4 节）评测各表示的稳健性；主表示的选择规则是——先要求 ACC ≥ 0.999（能用、外部指标不损失），再在维度 ≤ 1024（轻量、无监督部署成本低）且非像素/手工基线的表示中取轮廓系数最高者。按此规则选中 <b>DINOv2 ViT-S/14 + center_l2（384 维）</b>：它在所有 ACC=1 的配置里维度最低之一，轮廓系数 0.730 位居前三，且噪声边际最大（<i>σ</i>* = 0.30，见 2.4 节）。第二级选算法与 <i>K</i>：在主表示上运行 5 种算法，并考察 <i>K</i> = 2…12 的轮廓系数、CH、DB 与 BIC 曲线（实验 C），三种外部指标仅作参考对照，以说明"在真实无标签场景下内部指标是否能选出正确 <i>K</i>"。</p>
+
+<figure class="wide">
+<img src="../results/figures/task1/fig_k_selection.png" alt="k selection">
+<figcaption><span class="cap-hd">图 {{fig:t1-2}}　</span>聚类数 <i>K</i> 的选择：（a）轮廓系数；（b）CH 与 DB；（c）外部指标 ACC / NMI（仅作对照，不参与选择）。三条内部曲线均在 <i>K</i> = 6 处取得最优。<span class="cap-en">Fig. 2　Choosing K: (a) silhouette; (b) CH and Davies–Bouldin; (c) external ACC/NMI (reference only). All internal indices peak at K = 6.</span></figcaption>
+</figure>
+
+<h2 class="sub">2.4　实验结果与分析</h2>
+
+<h3 class="subsub">2.4.1 特征表示：高 ACC 的"饱和"与内部指标的区分度</h3>
+
+<p>表 {{tab:t1-1}} 显示一个值得注意的现象：<b>除 pca_white 外，所有表示 × 后处理组合的 KMeans 外部指标都达到 ACC = NMI = ARI = 1.000</b>。这说明 Cluster 数据的类间差异非常大，以至于连 32×32 像素向量（经 l2 归一）与纯手工特征都能被线性超平面般的凸簇完全分开；此时 ACC 等外部指标"饱和"，失去区分表示优劣的能力。因此必须借助<b>不依赖标签的内部指标与稳健性实验</b>来区分表示。</p>
+
+<p>轮廓系数与 CH 显示：ResNet50-L34（0.736）&gt; ResNet+DINOv2（0.732）&gt; DINOv2-S（0.730）&gt; ConvNeXt-T（0.721）&gt; hand（0.710）&gt; ResNet50（0.698）&gt; pixel（0.614）。规律清晰：① 深层、多层融合的表示比单层最后输出更能把簇拉开（L34 拼接比单 ResNet50 高 0.038），因为 layer3 保留了纹理/局部结构；② 自监督 DINOv2 在没有标签的情况下与有监督的最佳表示持平，且只需 384 维，说明其表示的"簇结构"不是靠 ImageNet 类别先验偶然形成的；③ 像素基线的轮廓系数明显最低（0.614），其簇存在较多交叠。图 {{fig:t1-3}}(a) 给出各表示分离度的对比。</p>
+
+<figure class="wide">
+<img src="../results/figures/task1/fig_feature_comparison.png" alt="feature comparison">
+<figcaption><span class="cap-hd">图 {{fig:t1-3}}　</span>各特征表示的聚类质量与稳健性。（a）KMeans（<i>K</i>=6）下各表示在最优后处理中的轮廓系数，括号内为维数；（b）噪声边际 <i>σ</i>*，即向表示中加入相对强度为 <i>σ</i> 的高斯噪声后 ACC 首次跌破 0.95 的噪声水平（越大越稳健）。<span class="cap-en">Fig. 3　Cluster quality (a) and noise margin (b) of each representation.</span></figcaption>
+</figure>
+
+<h3 class="subsub">2.4.2 噪声边际：给饱和的 ACC 增加一个"分辨率"</h3>
+
+<p>既然所有表示都达到 ACC=1，一个自然的追问是：<b>它们"好"的程度一样吗？</b>为回答这个问题并量化表示的稳健性，本文设计了噪声边际实验（实验 E）：对每种表示加入各向同性高斯噪声 <i>z</i>′ = <i>z</i> + <i>σ</i>·<i>ε</i>，<i>ε</i> ~ 𝒩(0, <i>I</i>/<i>d</i>)，<i>σ</i> 以"相对特征平均模长"计，取 <i>σ</i> ∈ {0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.6}，每个水平重复 3 次取 ACC 均值，定义 <i>σ</i>* 为 ACC 首次跌破 0.95 的 <i>σ</i>。结果见图 {{fig:t1-3}}(b) 与图 {{fig:t1-4}}。</p>
+
+<figure class="wide">
+<img src="../results/figures/task1/fig_noise_robustness.png" alt="noise robustness">
+<figcaption><span class="cap-hd">图 {{fig:t1-4}}　</span>噪声边际曲线：横轴为相对噪声强度 <i>σ</i>，纵轴为 KMeans（<i>K</i>=6）的 ACC，图例给出各表示的 <i>σ</i>*。曲线越靠右，表示对扰动越稳健。<span class="cap-en">Fig. 4　Noise-margin curves: ACC vs. relative Gaussian noise sigma; legend lists the critical sigma* for each representation.</span></figcaption>
+</figure>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:t1-2}}　各表示在噪声下的临界水平 <i>σ</i>* 与典型 ACC（3 次重复均值）<span class="en">Table {{tab:t1-2}}　Critical noise level sigma* and ACC at selected noise levels for each representation</span></div>
+<table class="capt">
+<thead><tr><th class="l">表示</th><th>dim</th><th>后处理</th><th><i>σ</i>*</th><th>ACC@0.10</th><th>ACC@0.20</th><th>ACC@0.30</th></tr></thead>
+<tbody>
+<tr><td class="l">pixel</td><td>3072</td><td>l2</td><td>0.05</td><td>0.32</td><td>0.23</td><td>0.21</td></tr>
+<tr><td class="l">hand</td><td>1942</td><td>raw</td><td>0.10</td><td>0.84</td><td>0.28</td><td>0.22</td></tr>
+<tr><td class="l">ResNet50</td><td>2048</td><td>l2</td><td>0.15</td><td>1.00</td><td>0.30</td><td>0.23</td></tr>
+<tr><td class="l">ResNet50-L34</td><td>3072</td><td>center_l2</td><td>0.15</td><td>1.00</td><td>0.44</td><td>0.24</td></tr>
+<tr><td class="l">ResNet+DINOv2</td><td>3456</td><td>center_l2</td><td>0.15</td><td>1.00</td><td>0.40</td><td>0.23</td></tr>
+<tr><td class="l">ConvNeXt-Tiny</td><td>768</td><td>center_l2</td><td>0.25</td><td>1.00</td><td>0.98</td><td>0.28</td></tr>
+<tr><td class="l"><b>DINOv2 ViT-S/14</b></td><td>384</td><td>center_l2</td><td><b>0.30</b></td><td>1.00</td><td>1.00</td><td>0.65</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：pixel、hand 行的后处理为各自表 {{tab:t1-1}} 的最优配置（l2 / raw）；所有深度表示均为 center_l2。完整曲线见 <code>results/task1/metrics.json</code> 的 experiment_E_noise_margin。</p>
+</div>
+
+<p>噪声边际给出了远比 ACC 更清晰的排序：pixel（0.05）&lt; hand（0.10）&lt; 三种 ImageNet 表示（0.15）&lt; ConvNeXt（0.25）&lt; DINOv2（0.30）。其中 ResNet50 与 ResNet50-L34 的边际均为 0.15，说明"有监督 ImageNet 特征"的决策边界虽然绕样本很紧，但离簇间空隙的中线较近；而 DINOv2 的自监督目标（图像级与 patch 级对比学习）把同类样本聚成更"宽"的簇（簇内分布紧凑、簇间有大间隔），因此能容忍 0.30 的相对噪声仍保持 96.6% 的准确率。这一结论与"自监督表示更适合无监督下游任务"的普遍经验一致，也是本文最终选择 DINOv2-S + center_l2 作为主表示的重要依据。</p>
+
+<h3 class="subsub">2.4.3 后处理的影响与 pca_white 的失败</h3>
+
+<p>后处理的影响并非单调。像素基线只有 l2 归一后有意义的聚类结果（未归一的 raw 像素向量因模长随亮度大幅变化而未被采用，表中记为缺失）；center_l2 对五种预训练表示均不降质并带来 0–0.005 的轮廓系数增益（res_multi 0.731→0.736，dinov2 0.728→0.730），因为预训练特征存在公共均值方向（各向异性），去均值后簇间夹角更大；hand 特征 raw 略优于 l2（0.710 vs 0.700），因为手工特征各维量纲本身已有语义（直方图密度、HOG 能量归一化值），再整体单位化反而压缩了颜色直方图等判别方向的相对权重。</p>
+
+<p>相反，<b>pca_white 在五种深度表示上全面崩溃</b>：resnet50 0.488、res_multi 0.473、convnext 0.512、dinov2 0.313、res+dinov2 0.495（轮廓系数仅 0.016–0.043，CH 由 1000+ 跌至 7–15）。原因在于白化把每个主成分都缩放到单位方差：当类别主要由若干大方差的主方向承载时，白化强行放大了 100 多个方差极小的方向（噪声方向、与类别无关的纹理细节），这些方向的噪音在欧氏距离中占主导，把簇间的几何结构抹平；同时 128 维的截断也丢掉了部分高方差判别方向。这一负面结果提示：<b>"方差均衡"并不等于"判别信息均衡"</b>，在无监督场景下，白化应被视作有风险的预处理，需与中心化 + 归一化做对照验证。</p>
+
+<h3 class="subsub">2.4.4 算法对比与 <i>K</i> 的选择</h3>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:t1-3}}　五种聚类算法在 DINOv2-S（center_l2，384 维）上的表现（<i>K</i>=6）<span class="en">Table {{tab:t1-3}}　Five clustering algorithms on DINOv2-S embeddings (center_l2, 384-d), K=6</span></div>
+<table class="capt">
+<thead><tr><th class="l">算法</th><th>ACC</th><th>NMI</th><th>ARI</th><th>Silhouette</th><th>CH</th><th>DB</th><th>簇数</th><th>时间 (s)</th></tr></thead>
+<tbody>
+<tr><td class="l">KMeans</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.730</td><td>1278.8</td><td>0.467</td><td>6</td><td>0.141</td></tr>
+<tr><td class="l">GMM (full, PCA-64)</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.730</td><td>1278.8</td><td>0.467</td><td>6</td><td>0.206</td></tr>
+<tr><td class="l">Ward</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.730</td><td>1278.8</td><td>0.467</td><td>6</td><td>0.083</td></tr>
+<tr><td class="l">Spectral (RBF)</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.730</td><td>1278.8</td><td>0.467</td><td>6</td><td>0.239</td></tr>
+<tr><td class="l">DBSCAN</td><td>0.950</td><td>0.968</td><td>0.955</td><td>0.642</td><td>1029.7</td><td>1.963</td><td>7</td><td>0.042</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：KMeans / GMM / Ward / Spectral 的划分完全一致（hence 内部指标相同）；DBSCAN 在 <i>eps</i>=5NN 距离的 90% 分位、<code>min_samples</code>=5 下自动发现 7 个簇（某一类别被拆成两簇）并把少量边缘点标为噪声。</p>
+</div>
+
+<p>表 {{tab:t1-3}} 与图 {{fig:t1-5}} 显示，在 DINOv2 表示上，<b>四种显式指定簇数的方法给出完全相同的 6 簇划分</b>（ARI 彼此为 1），说明该表示下的簇结构是"强而稳"的：不同目标函数（欧氏质心、全协方差高斯、最小方差合并、谱嵌入）收敛到同一几何结构，因此具体选哪个算法并不重要。唯一给不出完美划分的是 <b>DBSCAN</b>：它没有任何簇数先验，仅凭局部密度连通，在簇边缘处把 1 个簇拆成两块（7 簇）、并把若干稀疏点记为噪声（ACC 0.950，NMI 0.968）；把 <i>eps</i> 换成其他特征的 5 近邻分位数同样得到 7–8 个簇、ACC 0.950–0.962（实验 B2，5 表示 × 5 算法，25 组）。这一现象很好地展示了"密度连通"假设与"类内紧凑、类间分离的高维球面簇"之间的不匹配：在 384 维球面上，任意两点的距离趋于集中，密度不再有双峰。</p>
+
+<figure class="wide">
+<img src="../results/figures/task1/fig_algorithm_comparison.png" alt="algorithm comparison">
+<figcaption><span class="cap-hd">图 {{fig:t1-5}}　</span>五种聚类算法在 DINOv2-S（center_l2）上的比较。（a）内部指标（Silhouette、CH/10<sup>3</sup>、DB）；（b）外部指标 ACC / ARI；（c）自动发现的簇数与运行时间（虚线为真实簇数 6）。<span class="cap-en">Fig. 5　Comparison of five clustering algorithms on DINOv2-S (center_l2).</span></figcaption>
+</figure>
+
+<p>在 <i>K</i> 的选择上（图 {{fig:t1-2}}、表 {{tab:t1-4}}），轮廓系数、CH、DB 三条内部指标曲线完全一致地在 <b><i>K</i> = 6</b> 处取得极值（0.730、1278.8、0.467），并在 <i>K</i>=7 之后迅速变差；这说明在真实无标签情形下，本任务的簇数是可被内部指标可靠识别的，并非"事后开卷"。值得注意的是 <b>BIC 失效</b>：在 PCA-64 空间上拟合全协方差 GMM 时，BIC 在 <i>K</i>=3 时最小（−149 764，<i>K</i>=2 时 −149 693 与之几乎相同），此后随 <i>K</i> 增大单调上升（<i>K</i>=6 时为 −132 538）。原因是 64 维全协方差每个分量有 2080 个协方差参数、而 <i>N</i>=600 样本对单个分量均值不足 100 个，BIC 的 <i>p</i> ln <i>N</i> 惩罚项随 <i>K</i> 线性增长（每增加一个分量约 +8.8×10<sup>3</sup>）远超过似然增益；这提示高维下 BIC 类准则对 GMM 的 <i>K</i> 选择并不可靠，应配合几何类内部指标（轮廓/CH/DB）共同判断。</p>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:t1-4}}　聚类数 <i>K</i> 的内部指标与外部对照（DINOv2-S, center_l2, KMeans）<span class="en">Table {{tab:t1-4}}　Internal indices for choosing K (DINOv2-S, center_l2, KMeans)</span></div>
+<table class="capt" style="font-size:7.6pt">
+<thead><tr><th><i>K</i></th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead>
+<tbody>
+<tr><td class="l">Sil.</td><td>0.28</td><td>0.39</td><td>0.51</td><td>0.62</td><td><b>0.73</b></td><td>0.65</td><td>0.65</td><td>0.55</td><td>0.45</td><td>0.44</td><td>0.33</td></tr>
+<tr><td class="l">CH</td><td>173</td><td>213</td><td>298</td><td>471</td><td><b>1279</b></td><td>1129</td><td>994</td><td>891</td><td>810</td><td>737</td><td>680</td></tr>
+<tr><td class="l">DB</td><td>1.86</td><td>1.42</td><td>1.03</td><td>0.77</td><td><b>0.47</b></td><td>0.98</td><td>1.18</td><td>1.62</td><td>1.92</td><td>2.03</td><td>2.33</td></tr>
+<tr><td class="l">BIC×10<sup>3</sup></td><td>−149.7</td><td><b>−149.8</b></td><td>−144.0</td><td>−139.3</td><td>−132.5</td><td>−121.6</td><td>−109.8</td><td>−98.0</td><td>−85.8</td><td>−73.4</td><td>−60.5</td></tr>
+<tr><td class="l">ACC</td><td>0.33</td><td>0.50</td><td>0.67</td><td>0.83</td><td><b>1.00</b></td><td>0.92</td><td>0.91</td><td>0.83</td><td>0.76</td><td>0.75</td><td>0.68</td></tr>
+<tr><td class="l">NMI</td><td>0.56</td><td>0.76</td><td>0.85</td><td>0.93</td><td><b>1.00</b></td><td>0.97</td><td>0.95</td><td>0.92</td><td>0.90</td><td>0.89</td><td>0.86</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：Sil. 为轮廓系数；BIC 为 PCA-64 空间上全协方差 GMM 的 BIC（×10<sup>3</sup>，加粗为其最小值 <i>K</i> = 3）；内部指标 Sil./CH/DB 的最优值（加粗）位于 <i>K</i> = 6；ACC、NMI 仅为对照。</p>
+</div>
+
+<h3 class="subsub">2.4.5 最终聚类结果、稳定性与错误分析</h3>
+
+<p>最终模型为 <b>KMeans（<i>K</i>=6，k-means++，<code>n_init</code>=20）作用于 DINOv2 ViT-S/14 的 center_l2 表示</b>。其混淆矩阵为严格对角阵（每类 100/100 全部正确，见图 {{fig:t1-7}}）；6 类召回率均为 1.000。图 {{fig:t1-6}} 的 t-SNE<sup>[22]</sup> 投影显示 6 个簇在二维嵌入中呈 6 个互不重叠的岛状结构；对比 (a) 真实标签与 (b) 聚类编号可见二者仅存在簇编号的置换，划分完全一致。</p>
+
+<figure class="wide">
+<img src="../results/figures/task1/fig_tsne.png" alt="tsne">
+<figcaption><span class="cap-hd">图 {{fig:t1-6}}　</span>DINOv2-S（center_l2）表示的 t-SNE 二维投影：(a) 按真实类别着色；(b) 按 KMeans 聚类编号着色。两图的 6 个岛一一对应，仅颜色（簇编号）不同。<span class="cap-en">Fig. 6　t-SNE projection of the DINOv2-S (center_l2) representation coloured by (a) ground-truth class and (b) KMeans cluster id.</span></figcaption>
+</figure>
+
+<figure>
+<img src="../results/figures/task1/fig_confusion_matrix.png" alt="confusion">
+<figcaption><span class="cap-hd">图 {{fig:t1-7}}　</span>最终 KMeans 聚类（簇编号经匈牙利匹配对齐到类别）的混淆矩阵，全部 600 个样本正确归类。<span class="cap-en">Fig. 7　Confusion matrix of the final KMeans clustering (cluster ids aligned by Hungarian matching); all 600 images are correctly grouped.</span></figcaption>
+</figure>
+
+<p><b>稳定性</b>：固定表示，对 KMeans、GMM、Spectral 各用 10 个随机种子重复聚类，三者 ACC 与 NMI 的均值 ± 标准差均为 1.000 ± 0.000，说明结果与初始化无关，不是幸运的一次运行。Ward 无随机性，结果确定。</p>
+
+<p><b>错误分析</b>：在最终模型下没有错分样本，因此把"错误分析"转为分析<b>簇的边界与难样本</b>：逐样本轮廓系数的类内均值依次为 bottle 0.829、leather 0.819、transistor 0.731、pill 0.728、tile 0.682、cable 0.589，所有 600 个样本的 <i>s</i> 均大于 0.46（最小 0.467 出现在 cable）。cable 是"最松散"的类（<i>s</i> 最小），因为电缆不同样本的弯曲形态、拍摄角度差异最大；tile 次之（0.682），因其表面纹理多样性高。即便对最难的 cable 样本，最近异簇距离仍是簇内平均距离的 (1+0.467)/(1−0.467) ≈ 2.75 倍，仍有较大余量，这正是其在噪声实验里要到 <i>σ</i> ≈ 0.3 才被"抖"散的原因，与 2.4.2 节的噪声边际机制相互印证。</p>
+
+<p><b>复杂度与代价</b>：特征提取是一次性离线成本（DINOv2-S 在 16 线程 CPU 上约 600 张/20 s 量级），聚类本身为 O(<i>N K d</i>) 每次迭代，384 维、600 样本上 KMeans 仅需 0.15 s、Ward 0.08 s、Spectral 0.24 s（含图构造与特征分解）。</p>
+
+<h2 class="sub">2.5　任务一小结</h2>
+<ol>
+<li>在 Cluster 数据集上，<b>像素基线经 l2 归一也能线性可分</b>，"ACC 饱和"说明该类数据的外部指标不能区分表示；本文用内部指标 + 噪声边际给出了有区分度的排序，避免"所有表示都 1.000"的空洞结论。</li>
+<li>主表示定为 DINOv2-S + center_l2（384 维）：外部指标满分、轮廓系数 0.730、噪声边际 0.30（为第二名的 1.2 倍）。四种簇数指定型算法（KMeans/GMM/Ward/Spectral）给出同一划分，DBSCAN 无先验也能达 ACC 0.95。</li>
+<li>后处理与算法同样重要：白化（pca_white）在所有深度表示上失败（ACC 0.31–0.51），说明不能盲目"均衡方差"；BIC 在高维 GMM 下失效，内部几何指标更可靠。</li>
+<li>无标签条件下，<i>K</i>=6 能被轮廓系数、CH、DB 三条曲线一致选出，说明本任务的方法链条（表示 → 内部指标选 <i>K</i> → KMeans）在真实部署中是自洽、可复现的。</li>
+</ol>

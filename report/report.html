@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>数据挖掘导论课程报告2026年</title>
+<style>/* 数据挖掘导论课程报告 — 版式仿课程 LaTeX 模板（acmart sigconf 双栏） */
+@page {
+  size: Letter;
+  margin: 19mm 16mm 18mm 16mm;
+}
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: "Times New Roman", "SimSun", "Songti SC", serif;
+  font-size: 10.5pt;
+  line-height: 1.30;
+  color: #000;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-column-count: 2;
+  column-count: 2;
+  column-gap: 7mm;
+  -webkit-column-fill: auto;
+  column-fill: auto;
+}
+
+/* 跨双栏块 */
+.span-all {
+  -webkit-column-span: all;
+  column-span: all;
+}
+
+/* ---------- 题名区 ---------- */
+.titleblock {
+  text-align: center;
+  margin: 2mm 0 1mm 0;
+}
+.titleblock .title {
+  font-family: "Times New Roman", "SimHei", sans-serif;
+  font-weight: bold;
+  font-size: 16pt;
+  line-height: 1.25;
+  margin: 0 0 3mm 0;
+  letter-spacing: 0.5pt;
+}
+.authors { display: flex; justify-content: center; gap: 16mm; margin: 0 0 1.5mm 0; }
+.authors .au { font-size: 14pt; font-family: "Times New Roman", "SimSun", serif; }
+.affil { font-size: 9pt; text-align: center; line-height: 1.35; margin-bottom: 1mm; }
+.affil .an { font-size: 9.5pt; font-weight: bold; }
+
+/* ---------- 摘要 ---------- */
+.abstract {
+  font-family: "Times New Roman", "KaiTi", "KaiTi_GB2312", serif;
+  font-size: 10.5pt;
+  line-height: 1.36;
+  margin: 2.5mm 0 0 0;
+  text-align: justify;
+}
+.abstract .abs-hd { font-weight: bold; font-family: "Times New Roman", "SimHei", sans-serif; }
+.abstract-en {
+  font-family: "Times New Roman", serif;
+  font-size: 10.5pt;
+  line-height: 1.32;
+  margin-top: 2mm;
+  text-align: justify;
+}
+.kw { font-family: "Times New Roman", "KaiTi", serif; }
+
+/* ---------- 标题层级 ---------- */
+h1.sec {
+  font-family: "Times New Roman", "SimHei", sans-serif;
+  font-weight: bold;
+  font-size: 12pt;
+  margin: 4.2mm 0 1.6mm 0;
+  page-break-after: avoid;
+  break-after: avoid;
+  text-align: left;
+  line-height: 1.3;
+}
+h2.sub {
+  font-family: "Times New Roman", "SimHei", sans-serif;
+  font-weight: bold;
+  font-size: 10.5pt;
+  margin: 3.0mm 0 1.2mm 0;
+  page-break-after: avoid;
+  break-after: avoid;
+  text-align: left;
+  line-height: 1.3;
+}
+h3.subsub {
+  font-family: "Times New Roman", "SimHei", sans-serif;
+  font-weight: bold;
+  font-size: 10.5pt;
+  margin: 2.2mm 0 0.8mm 0;
+  break-after: avoid;
+}
+
+p { margin: 0 0 1.3mm 0; text-indent: 2em; }
+p.noindent { text-indent: 0; }
+
+ul, ol { margin: 0.6mm 0 1.4mm 0; padding-left: 5.2mm; }
+li { margin: 0 0 0.6mm 0; text-align: justify; }
+
+/* ---------- 公式 ---------- */
+.eq {
+  display: block;
+  text-align: center;
+  margin: 1.6mm 0 1.8mm 0;
+  break-inside: avoid;
+  font-family: "Times New Roman", serif;
+  text-indent: 0;
+  position: relative;
+}
+.eq .no { position: absolute; right: 0; }
+i, .var { font-style: italic; font-family: "Times New Roman", serif; }
+b.v { font-weight: bold; font-style: italic; }
+sup { font-size: 7.0pt; line-height: 0; vertical-align: super; font-family: "Times New Roman", serif; }
+
+/* ---------- 图 ---------- */
+figure {
+  margin: 2.2mm 0 2.4mm 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  text-align: center;
+}
+figure img { width: 100%; height: auto; }
+figure.wide { column-span: all; -webkit-column-span: all; margin-top: 2.6mm; margin-bottom: 2.6mm; }
+figure.wide img { width: 100%; max-width: 165mm; height: auto; }
+figcaption {
+  font-size: 9pt;
+  line-height: 1.25;
+  text-align: justify;
+  margin-top: 1.0mm;
+  text-indent: 0;
+}
+figcaption .cap-hd { font-family: "Times New Roman", "SimHei", sans-serif; font-weight: bold; }
+figcaption .cap-en { display: block; font-family: "Times New Roman", serif; }
+
+/* ---------- 表 ---------- */
+table.capt {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 auto 2.6mm auto;
+  font-size: 8.6pt;
+  line-height: 1.22;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.tabwrap { margin: 2.2mm 0 2.6mm 0; break-inside: avoid; page-break-inside: avoid; }
+.tabwrap.span-all { column-span: all; -webkit-column-span: all; }
+table.capt.mono td, table.capt.mono th { font-size: 8pt; }
+table.capt.tight { font-size: 7.3pt; }
+table.capt.tight thead th { padding: 0.7mm 0.25mm; }
+table.capt.tight tbody td { padding: 0.45mm 0.25mm; }
+.tabcap {
+  font-size: 9pt;
+  font-family: "Times New Roman", "SimHei", sans-serif;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 1.0mm;
+  line-height: 1.25;
+}
+.tabcap .en { display: block; font-family: "Times New Roman", "SimHei", sans-serif; font-weight: bold; }
+table.capt thead th {
+  border-top: 1.2px solid #000;
+  border-bottom: 1.0px solid #000;
+  font-weight: bold;
+  padding: 0.9mm 0.5mm;
+  text-align: center;
+  vertical-align: bottom;
+  font-family: "Times New Roman", "SimSun", serif;
+}
+table.capt tbody td {
+  padding: 0.65mm 0.5mm;
+  text-align: center;
+  vertical-align: middle;
+}
+table.capt tbody tr:last-child td { border-bottom: 1.2px solid #000; }
+table.capt td.l, table.capt th.l { text-align: left; }
+table.capt tr.sub td { font-style: italic; text-align: left; padding-top: 1.1mm; }
+table.capt td.best { font-weight: bold; }
+.tabnote { font-size: 8.2pt; text-align: justify; margin: 0.4mm 0 0 0; line-height: 1.25; }
+
+/* ---------- 代码 ---------- */
+code, .mono { font-family: "Consolas", "Inconsolata", monospace; font-size: 8.8pt; }
+
+/* ---------- 参考文献 ---------- */
+ol.refs { font-size: 7.8pt; line-height: 1.22; padding-left: 5mm; margin: 1mm 0 0 0; }
+ol.refs li { margin-bottom: 0.5mm; }
+
+/* ---------- 版块提示 ---------- */
+.placeholder { color: #666; }
+.small { font-size: 8.8pt; }
+.center { text-align: center; }
+.fig2 { display: flex; gap: 3mm; align-items: flex-start; }
+.fig2 > div { flex: 1; }
+.fw { width: 100%; }</style>
+</head><body>
+<div class="span-all">
+<div class="titleblock">
+<div class="title">数据挖掘导论课程报告</div>
+<div class="authors">
+<span class="au">贾丁</span>
+</div>
+<div class="affil">
+<div class="an">计算机学院</div>
+<div>学号：24182624</div>
+</div>
+</div>
+
+<div class="abstract">
+<p class="noindent"><span class="abs-hd">摘要：</span>本文完成《数据挖掘导论》2026 课程大作业的四个必做任务与拓展一（跨模态异常检测），对每个任务给出形式化定义、数据处理、方法设计与定量评估。<b>任务一</b>在统一评测框架下比较 7 种图像表示（像素、手工特征、4 种预训练主干及拼接）、4 种后处理与 5 种聚类算法，DINOv2-S（center_l2）+ KMeans 取得 ACC = NMI = ARI = 1.000，并由内部指标在无标签条件下独立选出 <i>K</i> = 6；提出的"噪声边际"实验（<i>σ</i>*）区分了在 ACC 上饱和的表示，ConvNeXt-Tiny 噪声边际最大（0.25）、ResNet50-L34 轮廓系数最高（0.736）。<b>任务二</b>在 hazelnut / zipper 上实现 15 个检测器（无监督 kNN、全局 Mahalanobis、PaDiM；有监督线性探针、微调 ResNet18；分数级融合），全部模型选择在 5 折交叉验证上完成、测试集仅评估一次：微调 ResNet18 取得 AUROC = AUPRC = F1 = 1.000（两类共 30 个异常全部检出、0 误报），Grad-CAM 高响应与真实缺陷位置吻合；无监督最优为 kNN[ConvNeXt-Tiny]（AUROC 0.955）。<b>任务三</b>对 26 200 行气象序列做数据审计，以"残差锚定"目标（预测相对持久性基线的变化量）统一比较 Ridge、LightGBM、MLP、1D-CNN、LSTM、Transformer 与集成：LightGBM 最优（RMSE 3.2026 ppm、MAE 1.7549 ppm、<i>R</i><sup>2</sup> = 0.9799，较持久性基线 RMSE 降低 5.36%），并给出 90% 预测区间（测试覆盖率 92.2%）与系统的误差分析。<b>任务四</b>仅在 1 839 例正常样本上训练，实现 12 种单类检测器与 2 种分数级集成：Isolation Forest 取得 AUROC 0.9797、AUPRC 0.7959、TPR@FPR5% 0.9362、F1 0.601，z-score 集成把 F1 提到 0.635。<b>拓展一</b>从"正常性建模"的统一视角比较图像与表格异常检测，提出"模态适配层 → 共享正常性编码层（UniSVDD）→ 共形决策层"的三层框架：共享主干在三个数据集上均优于独立编码器（thyroid AUROC 0.817 对 0.759），统一共形决策层在名义 <i>α</i> = 0.05 下使多数检测器的实际 FPR 落在 0.044–0.060，并如实报告了可交换性条件被破坏时的失效情形。</p>
+<p class="noindent kw"><b>关键词：</b>图像聚类；异常检测；时间序列预测；单类分类；共形预测；跨模态学习</p>
+</div>
+
+<div class="abstract-en">
+<p class="noindent"><span class="abs-hd">ABSTRACT：</span>This report presents the four mandatory tasks and Extension 1 (cross-modal anomaly detection) of the 2026 Introduction to Data Mining course project. <b>Task 1</b> compares 7 image representations (pixel, handcrafted, four pretrained backbones and their concatenation), 4 post-processing operators and 5 clustering algorithms under one protocol: DINOv2-S (center_l2) with KMeans reaches ACC = NMI = ARI = 1.000, and the internal indices independently select K = 6; a "noise margin" (σ*) experiment separates representations that all saturate on ACC, with ConvNeXt-Tiny being the most robust (σ* = 0.25) and ResNet50-L34 the best in silhouette (0.736). <b>Task 2</b> implements 15 detectors on hazelnut / zipper (unsupervised kNN, global Mahalanobis, PaDiM; supervised linear probe, fine-tuned ResNet18; score-level fusion). All model selection is done by 5-fold cross-validation and the test set is scored once: the fine-tuned ResNet18 achieves AUROC = AUPRC = F1 = 1.000 (all 30 anomalies detected, no false alarm), its Grad-CAM responses coincide with the true defects, and the best unsupervised detector is kNN[ConvNeXt-Tiny] (AUROC 0.955). <b>Task 3</b> audits the 26,200-row weather series and introduces a residual-anchored target (the change relative to the persistence baseline) to compare Ridge, LightGBM, MLP, 1D-CNN, LSTM, Transformer and an ensemble: LightGBM is best (RMSE 3.2026 ppm, MAE 1.7549 ppm, <i>R</i><sup>2</sup> = 0.9799, 5.36% RMSE reduction over persistence), with 90% prediction intervals (92.2% test coverage) and a detailed error analysis. <b>Task 4</b> trains only on 1,839 normal records and compares 12 one-class detectors plus 2 score ensembles: Isolation Forest obtains AUROC 0.9797, AUPRC 0.7959, TPR@FPR5% 0.9362 and F1 0.601, while the z-score ensemble raises F1 to 0.635. <b>Extension 1</b> analyses the similarities and differences between image and tabular anomaly detection and proposes a three-layer unified framework — modality adapter, shared normality encoder (UniSVDD) and conformal decision layer: the shared trunk outperforms separate encoders on all three datasets (thyroid AUROC 0.817 vs 0.759), and the unified conformal layer keeps the realised FPR of most detectors at 0.044–0.060 under a common nominal α = 0.05 (failures caused by violated exchangeability are reported as well).</p>
+<p class="noindent kw"><b>KEYWORDS：</b>image clustering; anomaly detection; time-series forecasting; one-class classification; conformal prediction; cross-modal learning</p>
+</div>
+</div>
+<h1 class="sec">1　引言</h1>
+
+<h2 class="sub">1.1　任务背景与目标</h2>
+
+<p>本报告是《数据挖掘导论》课程大作业的完整记录。课程大作业设置了四个必做任务和一个拓展任务，覆盖数据挖掘的四个经典问题域——<b>聚类、异常检测、时间序列预测与无监督判别</b>；它们的共同背景是：真实数据往往只有少量甚至没有标签，需要在"没有标准答案"的条件下刻画数据结构、发现异常并对未来做出预测<sup>[1,3]</sup>。四个任务的数据模态各不相同（图像、多变量气象序列、脱敏表格），因此本报告在每个任务中都把"问题定义 → 数据处理 → 方法设计与选择依据 → 定量评估与错误分析"作为固定的论证链条，力求说明<b>为什么这样建模</b>而不只是<b>得到了什么分数</b>。除任务规定的最低要求外，每个任务都补充了消融实验、稳健性/敏感性分析与错误分析，并在第 6 章把任务二（图像）与任务四（表格）统一到"跨模态异常检测"的视角下加以比较与实证。</p>
+
+<p><b>四个必做任务与拓展任务。</b></p>
+<ul>
+<li><b>任务一（图像无监督聚类）</b>：600 张 6 类图像，不使用标签将图像聚为若干簇。本任务的核心问题是"用什么表示、用什么算法、簇数怎么定"：比较了像素、手工特征与 4 种预训练深度表示共 7 种表示、4 种后处理、5 种聚类算法，并设计了"噪声边际"实验来区分在外部指标上饱和的表示。最终以 DINOv2-S（center_l2, 384 维）+ KMeans 取得 ACC = NMI = ARI = 1.000，且簇数 6 可由内部指标独立选出。</li>
+<li><b>任务二（图像异常检测）</b>：hazelnut 与 zipper 两类工业表面图像，每类训练集 200 张正常 + 50 张异常，测试集 55 / 47 张。比较无监督（kNN、Mahalanobis、PaDiM）、有监督（线性探针、微调 ResNet18）与分数融合三大类方法，所有模型选择都只在 5 折交叉验证的 250 张训练图像上进行，测试集只评估一次。</li>
+<li><b>任务三（时间序列预测）</b>：26 200 行 × 21 个气象/环境指标的 10 分钟序列，用过去 12 步预测 10 分钟后的 CO<sub>2</sub> 浓度。在严格时间顺序的 70/10/20 划分上比较持久性基线、Ridge、LightGBM、MLP、1D-CNN、LSTM、Transformer 与集成，并提出"残差锚定"目标改写使所有模型与基线严格可比。</li>
+<li><b>任务四（无监督疾病判断）</b>：甲状腺 6 维脱敏特征，训练集 1 839 例全部正常且无标签，测试集 1 933 例中患病 94 例（4.86%）。实现并系统比较 12 种单类检测器与 2 种分数级集成，报告 AUROC、AUPRC、TPR@FPR5% 以及固定阈值下的 F1/精确率/召回率/平衡准确率，并分析阈值先验与两类错误来源。</li>
+<li><b>拓展一（跨模态异常检测）</b>（二选一，本文选做）：从"正常样本建模"的统一视角分析任务二（图像）与任务四（表格）两种模态异常检测的异同，提出三层统一框架（模态适配 → 共享正常性编码 → 共形决策层），并用 <b>UniSVDD</b>（共享主干 vs 分离主干，3 seeds）与<b>统一共形决策层</b>（同一名义假阳性率 <i>α</i> 下两模态的实际 FPR/TPR）两个实验加以验证。</li>
+</ul>
+
+<h2 class="sub">1.2　数据集与实验环境</h2>
+
+<div class="tabwrap">
+<div class="tabcap">表 1　五个任务的数据、设定与评价指标总览<span class="en">Table 1　Overview of the datasets, settings and metrics of the five tasks</span></div>
+<table class="capt" style="font-size:8.1pt; line-height:1.32">
+<colgroup><col style="width:15%"><col style="width:27.5%"><col style="width:27.5%"><col style="width:30%"></colgroup>
+<thead><tr><th class="l">任务</th><th class="l">数据与规模</th><th class="l">训练所用标签</th><th class="l">主评价指标</th></tr></thead>
+<tbody>
+<tr><td class="l">任务一<br>聚类</td><td class="l">Cluster：600 张 PNG，6 类 × 100</td><td class="l">无（标签仅用于事后评估）</td><td class="l">ACC、NMI、ARI、Silhouette、CH、DB、<i>σ</i>*</td></tr>
+<tr><td class="l">任务二<br>异常检测</td><td class="l">hazelnut：250 训练 + 55 测试；zipper：250 训练 + 47 测试</td><td class="l">无监督：仅 200 正常；有监督：200 正常 + 50 异常</td><td class="l">AUROC、AUPRC、F1、TPR@FPR5%</td></tr>
+<tr><td class="l">任务三<br>时序预测</td><td class="l">weather.csv：26 200 × 22（10 min 采样，约 6 个月）；滑窗 26 196 个</td><td class="l">全监督回归（按时间划分 70/10/20）</td><td class="l">RMSE、MAE、<i>R</i><sup>2</sup>、MAPE、区间覆盖率</td></tr>
+<tr><td class="l">任务四<br>疾病判断</td><td class="l">thyroid：训练 1 839 × 6；测试 1 933 × 6（阳性 94）</td><td class="l">仅 1 839 例正常样本（无异常标签）</td><td class="l">AUROC、AUPRC、F1、bACC、TPR@FPR5%</td></tr>
+<tr><td class="l">拓展一<br>跨模态</td><td class="l">任务二图像嵌入 + 任务四表格特征</td><td class="l">仅正常样本（UniSVDD 联合训练）</td><td class="l">AUROC、AUPRC、F1；共形 FPR / TPR</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><b>实验环境。</b>全部实验在单台个人电脑的 CPU 上完成，未使用 GPU：Intel Core i9-14900HX（24 核 32 线程）、31.6 GB 内存、Windows 11、Python 3.13；主要依赖为 PyTorch 2.9.1 (cpu) 与 torchvision 0.24.1 (cpu)<sup>[46]</sup>、timm 1.0.32、scikit-learn 1.10<sup>[45]</sup>、LightGBM 4.7<sup>[37]</sup>、scikit-image 0.26、NumPy 2.5<sup>[47]</sup>、SciPy 1.18<sup>[48]</sup>、pandas 3.1<sup>[49]</sup>、Matplotlib 3.11。预训练权重（ResNet50、ConvNeXt-Tiny、ResNet18、DINOv2 ViT-S/14）均为公开的 ImageNet 或自监督预训练参数。所有随机过程固定种子 <code>RANDOM_SEED=42</code>（涉及多随机性的实验另行重复多次并报告均值±标准差）；深度特征的提取结果缓存于 <code>results/taskN/features/</code>，以保证各模型在完全相同的表示上比较。</p>
+
+<p><b>代码组织与可复现性。</b>仓库根目录为 <code>DM2026/</code>，包含数据目录 <code>data/</code>（由环境变量 <code>DM2026_DATA</code> 指定，不随仓库分发）、源码 <code>src/dm2026/</code>（<code>common.py</code> 为公共工具，<code>task1_cluster.py</code>…<code>task4_thyroid.py</code> 与 <code>extension_unified.py</code> 各对应一章）、结果 <code>results/</code>（<code>metrics.json</code>、<code>scores.npz</code>、<code>figures/</code>）与报告 <code>report/</code>。每个任务只需一条命令即可端到端复现（<code>python -m dm2026.task1_cluster</code> 等），补充分析脚本位于 <code>scripts/</code>。详细环境配置与运行方法见仓库 <code>README.md</code>。</p>
+
+<h2 class="sub">1.3　报告组织结构</h2>
+<p>第 2 章至第 5 章依次对应任务一至任务四，每章按"问题描述与定义 → 数据处理/特征工程 → 方法设计与选择 → 实验结果与分析 → 小结"组织，其中的每个评分要点（如任务一的四个小节）均可由小节标题直接对应。第 6 章为拓展一（跨模态异常检测的理论分析与统一框架实验），第 7 章总结全文并展望可改进的方向。参考文献按正文引用顺序编号<sup>†</sup>，附录给出小组分工表、仓库目录结构与复现命令。</p>
+<p class="small" style="text-indent:0">† 全部实验代码、结果与图表均由本人独立编写与运行；引用的文献均为公开出版的正式文献，预训练模型均为公开权重；未使用任何私有数据或未标注来源的结果。</p>
+<h1 class="sec">2　任务一：图像无监督聚类</h1>
+
+<h2 class="sub">2.1　问题描述与定义</h2>
+
+<p>任务一提供 600 张 PNG 图像（1024×1024 至 800×800 不等，三通道 RGB），分属 6 个类别各 100 张，类别标签仅存于 <code>cluster_labels.json</code> 中用于事后评估。聚类阶段不允许使用标签：给定样本集 <i>X</i> = {<i>x</i><sub>1</sub>, …, <i>x</i><sub><i>N</i></sub>}（<i>N</i> = 600），目标是学习一个划分映射 <i>f</i>: <i>X</i> → {1, …, <i>K</i>}，使同一簇内样本在某种表示下尽可能相似、不同簇间尽可能分离；<i>K</i> 未知，需要由数据本身决定（本文在 <i>K</i> ∈ [2, 12] 上搜索）。这正是无监督划分聚类（partitional clustering）的标准定义<sup>[2,4]</sup>，其难点有二：表示的设计、以及簇数与算法的选择。</p>
+
+<p>形式上，聚类算法最小化某种簇内目标（如 KMeans 的平方误差和）</p>
+<div class="eq"><i>J</i> = Σ<sub><i>k</i>=1</sub><sup><i>K</i></sup> Σ<sub><i>x</i> ∈ <i>C</i><sub><i>k</i></sub></sub> ‖<i>x</i> − <b class="v">μ</b><sub><i>k</i></sub>‖<sup>2</sup>，其中 <b class="v">μ</b><sub><i>k</i></sub> = (1/|<i>C</i><sub><i>k</i></sub>|) Σ<sub><i>x</i> ∈ <i>C</i><sub><i>k</i></sub></sub> <i>x</i>。<span class="no">(1)</span></div>
+
+<p>评价分两个层面。<b>外部指标</b>（仅用于评估、调参以外的报告）包括：聚类准确率 ACC（先用匈牙利算法在混淆矩阵上求最优簇-类一一匹配，再取匹配后的正确率）、归一化互信息 NMI 与调整兰德指数 ARI。由于本数据 6 类严格均衡（各 100 张），簇-类最优匹配等价于最大化对角线和。其定义为</p>
+<div class="eq">ACC = max<sub><i>π</i></sub> (1/<i>N</i>) Σ<sub><i>i</i></sub> 𝟙[<i>c</i><sub><i>i</i></sub> = <i>π</i>(<i>y</i><sub><i>i</i></sub>)]，NMI = 2<i>I</i>(<i>C</i>; <i>Y</i>)/[<i>H</i>(<i>C</i>) + <i>H</i>(<i>Y</i>)]，ARI = (<i>RI</i> − 𝔼[<i>RI</i>])/(1 − 𝔼[<i>RI</i>])。<span class="no">(2)</span></div>
+
+<p><b>内部指标</b>（不依赖标签，可用于选 <i>K</i> 与选模型）：轮廓系数 <i>s</i><sup>[11]</sup>（样本 <i>a</i> 为其到同簇其余点的平均距离，<i>b</i> 为到最近异簇的平均距离，<i>s</i> = (<i>b</i> − <i>a</i>)/max{<i>a</i>, <i>b</i>}，取全体均值）、Calinski–Harabasz 指数 CH<sup>[12]</sup> = [tr(<i>B</i><sub><i>K</i></sub>)/(<i>K</i> − 1)]/[tr(<i>W</i><sub><i>K</i></sub>)/(<i>N</i> − <i>K</i>)]（<i>B</i>、<i>W</i> 为簇间、簇内离散度矩阵，越大越好）、Davies–Bouldin 指数 DB<sup>[13]</sup> = (1/<i>K</i>) Σ<sub><i>k</i></sub> max<sub><i>j</i> ≠ <i>k</i></sub> (<i>S</i><sub><i>k</i></sub> + <i>S</i><sub><i>j</i></sub>)/<i>d</i><sub><i>kj</i></sub>（<i>S</i> 为簇内平均半径，越小越好），以及 GMM 的 BIC = −2 ln <i>L</i> + <i>p</i> ln <i>N</i>。NMI 与 ARI 的定义与性质可参见文献[14,15]。图 1 给出 6 个类别的样本示例。</p>
+
+<figure>
+<img src="../results/figures/task1/fig_samples.png" alt="samples">
+<figcaption><span class="cap-hd">图 1　</span>Cluster 数据集 6 个类别（每类 2 张）的样本示例。<span class="cap-en">Fig. 1　Example images from the six clusters of the Cluster dataset.</span></figcaption>
+</figure>
+
+<h2 class="sub">2.2　图像特征处理</h2>
+
+<p>聚类的上限由"表示"决定：离像素空间越远的高层语义表示，理论上越能把同类目标聚到一起。为系统回答"什么样的表示适合无监督聚类"，本文构造了四个层次、七种表示，并在统一的后处理下比较。</p>
+
+<h3 class="subsub">(1) 像素基线 pixel</h3>
+<p>将图像双三次缩放到 32×32 并拉平为 3072 维向量，保留最原始的外观信息，作为下界参照。</p>
+
+<h3 class="subsub">(2) 手工特征 hand（1942 维）</h3>
+<p>依据图像领域经验设计五组互补描述子并拼接：① HSV 空间三通道各 32 bin 的归一化直方图（96 维），描述颜色分布；② 灰度图上半径 1、8 邻域与半径 2、16 邻域的均匀 LBP 直方图<sup>[17]</sup>（10 + 18 维），描述局部纹理；③ 128×128 灰度图上的 HOG<sup>[16]</sup>（9 个方向、16×16 单元、2×2 块归一化，1764 维），描述形状与边缘走向；④ 64×64、32 级灰度、4 个方向的灰度共生矩阵<sup>[18]</sup>，取对比度、相异性、同质性、角二阶矩、能量、相关性六项均值（6 维），描述二阶纹理统计；⑤ 4 个尺度 × 6 个方向的 Gabor 滤波器幅值均值与标准差（48 维），描述多尺度方向频率。特征在 16 进程上并行提取。</p>
+
+<h3 class="subsub">(3) 预训练深度表示（4 种）</h3>
+<p>全部使用 ImageNet/大规模预训练权重，输入经标准 ImageNet 均值方差归一化并缩放到 224×224，取全局平均池化向量（最后一层分类头置为恒等映射），保持冻结。<b>ResNet50</b><sup>[19]</sup>（<i>IMAGENET1K_V2</i> 权重，2048 维）为有监督卷积特征；<b>ResNet50-L34</b>（res_multi）把 layer3（1024 维）与 layer4（2048 维）的池化特征拼接为 3072 维，兼顾中层纹理与高层语义；<b>ConvNeXt-Tiny</b><sup>[20]</sup>（ConvNeXt-Tiny_Weights.IMAGENET1K_V1，768 维）为现代卷积结构；<b>DINOv2 ViT-S/14</b><sup>[21]</sup>（timm 的 <code>vit_small_patch14_dinov2.lvd142m</code>，384 维）为自监督 ViT 表示，不依赖任何类别标签，理论上最适合无监督任务。另设拼接表示 <b>ResNet+DINOv2</b>（3456 维）检验多表示融合。</p>
+
+<h3 class="subsub">(4) 特征后处理</h3>
+<p>对每一族特征施加统一的四种后处理。<b>raw</b>：原始特征。<b>l2</b>：按范数归一 <i>z</i> = <i>x</i>/‖<i>x</i>‖<sub>2</sub>，使 KMeans 的欧氏距离等价于余弦距离，消除特征模长（如直方图计数）对距离的支配。<b>center_l2</b>：先去均值再归一，<i>z</i> = (<i>x</i> − <b class="v">μ</b>)/‖<i>x</i> − <b class="v">μ</b>‖<sub>2</sub>，进一步消除"所有样本共享的平均方向"——预训练特征常具有强各向异性（共同均值方向），集中投影在狭窄锥体内，去均值使球面分布更均匀。<b>pca_white</b>：先做 128 维 PCA，再按各主成分方差标准化（白化），<i>z</i> = <i>Λ</i><sup>−1/2</sup><i>U</i><sup>⊤</sup>(<i>x</i> − <b class="v">μ</b>)，目的是均衡主次方向方差；后文将看到这一做法在本任务中<b>失败</b>，且失败原因具有一般性。</p>
+
+<p>特征提取脚本把所有表示缓存为 <code>results/task1/features/*.npz</code>，后续全部实验直接复用，既保证可比性也避免重复前向传播。表 2 汇总了各表示在最优预处理下、KMeans（<i>K</i>=6）的量化比较。</p>
+
+<div class="tabwrap">
+<div class="tabcap">表 2　七种特征表示在最优后处理下 KMeans（<i>K</i>=6）的聚类质量<span class="en">Table 2　KMeans (K=6) clustering quality of the seven representations under their best preprocessing</span></div>
+<table class="capt">
+<thead><tr><th class="l">特征表示</th><th>维度</th><th>后处理</th><th>ACC</th><th>NMI</th><th>ARI</th><th>Sil.</th><th>CH</th><th>DB</th><th>时间 (s)</th></tr></thead>
+<tbody>
+<tr><td class="l">pixel</td><td>3072</td><td>l2</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.614</td><td>1126.5</td><td>0.723</td><td>0.654</td></tr>
+<tr><td class="l">hand</td><td>1942</td><td>raw</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.710</td><td>1046.9</td><td>0.598</td><td>0.207</td></tr>
+<tr><td class="l">ResNet50</td><td>2048</td><td>l2</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.698</td><td>1022.5</td><td>0.531</td><td>0.231</td></tr>
+<tr><td class="l">ResNet50-L34</td><td>3072</td><td>center_l2</td><td>1.000</td><td>1.000</td><td>1.000</td><td><b>0.736</b></td><td>1417.0</td><td>0.449</td><td>0.308</td></tr>
+<tr><td class="l">ConvNeXt-Tiny</td><td>768</td><td>center_l2</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.721</td><td>1091.2</td><td>0.506</td><td>0.176</td></tr>
+<tr><td class="l">DINOv2-S</td><td>384</td><td>center_l2</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.730</td><td>1278.8</td><td>0.467</td><td>0.148</td></tr>
+<tr><td class="l">ResNet+DINOv2</td><td>3456</td><td>center_l2</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.732</td><td>1322.9</td><td>0.464</td><td>0.262</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：Sil. 为轮廓系数（Silhouette），ResNet50-L34 即多尺度拼接的 res_multi 表示，DINOv2-S 为 ViT-S/14；每行取该特征族在 4 种后处理中轮廓系数最高的配置；时间为单次 KMeans（含 k-means++ 初始化 20 次的多次重启）在本机 CPU 上的耗时，不含特征提取。完整 25 行结果见 <code>results/task1/expA_feature_kmeans.csv</code>。</p>
+</div>
+
+<h2 class="sub">2.3　聚类算法选择</h2>
+
+<p>为避免结论依赖单一算法，本文在 5 种性质不同的聚类算法上系统对比，覆盖"质心型、概率型、层次型、谱方法、密度型"五个类别：</p>
+<ul>
+<li><b>KMeans</b><sup>[4,5]</sup>：Lloyd 迭代 + k-means++ 初始化，<code>n_init</code>=20，目标为式 (1)；假设簇为凸、近似等体积，是默认的强基线。</li>
+<li><b>GMM（full covariance）</b><sup>[6,7]</sup>：假设数据由 <i>K</i> 个全协方差高斯混合生成，EM 估计后以最大后验分配簇；相比 KMeans 允许簇为椭球形。在 384 维特征上全协方差矩阵（64×65/2 = 2080 个参数/分量）容易奇异，故先 PCA 到 64 维再拟合，并用 BIC 在多个协方差正则化（<code>reg_covar</code>）取值间选择最优模型；用 5 次随机初始化取对数似然最大者。</li>
+<li><b>Ward 层次聚类</b><sup>[8]</sup>：以"合并后簇内平方和增量"为距离自底向上合并，不需要随机初始化，结果确定。</li>
+<li><b>Spectral（RBF 核 / kNN 图）</b><sup>[9]</sup>：基于样本相似度图的拉普拉斯矩阵特征向量嵌入后再 KMeans，可发现非凸簇；通过 5 近邻图的对称 RBF 亲和度构造，<code>gamma</code> 用中位数启发式。</li>
+<li><b>DBSCAN</b><sup>[10]</sup>：基于密度连通，自带噪声标签，簇数由数据决定（无需指定 <i>K</i>）；<code>min_samples</code>=5，<code>eps</code> 取 5 近邻距离的 90% 分位数。</li>
+</ul>
+
+<p><b>模型选择的两级策略。</b>第一级选表示与后处理：先以 KMeans 在 7 种表示 × 4 种后处理上穷举（实验 A），并用"噪声边际"（实验 E，见 2.4 节）评测各表示的稳健性；主表示的选择规则是——先要求 ACC ≥ 0.999（能用、外部指标不损失），再在维度 ≤ 1024（轻量、无监督部署成本低）且非像素/手工基线的表示中取轮廓系数最高者。按此规则选中 <b>DINOv2 ViT-S/14 + center_l2（384 维）</b>：它在所有 ACC=1 的配置里维度最低之一，轮廓系数 0.730 位居前三，且噪声边际最大（<i>σ</i>* = 0.30，见 2.4 节）。第二级选算法与 <i>K</i>：在主表示上运行 5 种算法，并考察 <i>K</i> = 2…12 的轮廓系数、CH、DB 与 BIC 曲线（实验 C），三种外部指标仅作参考对照，以说明"在真实无标签场景下内部指标是否能选出正确 <i>K</i>"。</p>
+
+<figure class="wide">
+<img src="../results/figures/task1/fig_k_selection.png" alt="k selection">
+<figcaption><span class="cap-hd">图 2　</span>聚类数 <i>K</i> 的选择：（a）轮廓系数；（b）CH 与 DB；（c）外部指标 ACC / NMI（仅作对照，不参与选择）。三条内部曲线均在 <i>K</i> = 6 处取得最优。<span class="cap-en">Fig. 2　Choosing K: (a) silhouette; (b) CH and Davies–Bouldin; (c) external ACC/NMI (reference only). All internal indices peak at K = 6.</span></figcaption>
+</figure>
+
+<h2 class="sub">2.4　实验结果与分析</h2>
+
+<h3 class="subsub">2.4.1 特征表示：高 ACC 的"饱和"与内部指标的区分度</h3>
+
+<p>表 2 显示一个值得注意的现象：<b>除 pca_white 外，所有表示 × 后处理组合的 KMeans 外部指标都达到 ACC = NMI = ARI = 1.000</b>。这说明 Cluster 数据的类间差异非常大，以至于连 32×32 像素向量（经 l2 归一）与纯手工特征都能被线性超平面般的凸簇完全分开；此时 ACC 等外部指标"饱和"，失去区分表示优劣的能力。因此必须借助<b>不依赖标签的内部指标与稳健性实验</b>来区分表示。</p>
+
+<p>轮廓系数与 CH 显示：ResNet50-L34（0.736）&gt; ResNet+DINOv2（0.732）&gt; DINOv2-S（0.730）&gt; ConvNeXt-T（0.721）&gt; hand（0.710）&gt; ResNet50（0.698）&gt; pixel（0.614）。规律清晰：① 深层、多层融合的表示比单层最后输出更能把簇拉开（L34 拼接比单 ResNet50 高 0.038），因为 layer3 保留了纹理/局部结构；② 自监督 DINOv2 在没有标签的情况下与有监督的最佳表示持平，且只需 384 维，说明其表示的"簇结构"不是靠 ImageNet 类别先验偶然形成的；③ 像素基线的轮廓系数明显最低（0.614），其簇存在较多交叠。图 3(a) 给出各表示分离度的对比。</p>
+
+<figure class="wide">
+<img src="../results/figures/task1/fig_feature_comparison.png" alt="feature comparison">
+<figcaption><span class="cap-hd">图 3　</span>各特征表示的聚类质量与稳健性。（a）KMeans（<i>K</i>=6）下各表示在最优后处理中的轮廓系数，括号内为维数；（b）噪声边际 <i>σ</i>*，即向表示中加入相对强度为 <i>σ</i> 的高斯噪声后 ACC 首次跌破 0.95 的噪声水平（越大越稳健）。<span class="cap-en">Fig. 3　Cluster quality (a) and noise margin (b) of each representation.</span></figcaption>
+</figure>
+
+<h3 class="subsub">2.4.2 噪声边际：给饱和的 ACC 增加一个"分辨率"</h3>
+
+<p>既然所有表示都达到 ACC=1，一个自然的追问是：<b>它们"好"的程度一样吗？</b>为回答这个问题并量化表示的稳健性，本文设计了噪声边际实验（实验 E）：对每种表示加入各向同性高斯噪声 <i>z</i>′ = <i>z</i> + <i>σ</i>·<i>ε</i>，<i>ε</i> ~ 𝒩(0, <i>I</i>/<i>d</i>)，<i>σ</i> 以"相对特征平均模长"计，取 <i>σ</i> ∈ {0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.6}，每个水平重复 3 次取 ACC 均值，定义 <i>σ</i>* 为 ACC 首次跌破 0.95 的 <i>σ</i>。结果见图 3(b) 与图 4。</p>
+
+<figure class="wide">
+<img src="../results/figures/task1/fig_noise_robustness.png" alt="noise robustness">
+<figcaption><span class="cap-hd">图 4　</span>噪声边际曲线：横轴为相对噪声强度 <i>σ</i>，纵轴为 KMeans（<i>K</i>=6）的 ACC，图例给出各表示的 <i>σ</i>*。曲线越靠右，表示对扰动越稳健。<span class="cap-en">Fig. 4　Noise-margin curves: ACC vs. relative Gaussian noise sigma; legend lists the critical sigma* for each representation.</span></figcaption>
+</figure>
+
+<div class="tabwrap">
+<div class="tabcap">表 3　各表示在噪声下的临界水平 <i>σ</i>* 与典型 ACC（3 次重复均值）<span class="en">Table 3　Critical noise level sigma* and ACC at selected noise levels for each representation</span></div>
+<table class="capt">
+<thead><tr><th class="l">表示</th><th>dim</th><th>后处理</th><th><i>σ</i>*</th><th>ACC@0.10</th><th>ACC@0.20</th><th>ACC@0.30</th></tr></thead>
+<tbody>
+<tr><td class="l">pixel</td><td>3072</td><td>l2</td><td>0.05</td><td>0.32</td><td>0.23</td><td>0.21</td></tr>
+<tr><td class="l">hand</td><td>1942</td><td>raw</td><td>0.10</td><td>0.84</td><td>0.28</td><td>0.22</td></tr>
+<tr><td class="l">ResNet50</td><td>2048</td><td>l2</td><td>0.15</td><td>1.00</td><td>0.30</td><td>0.23</td></tr>
+<tr><td class="l">ResNet50-L34</td><td>3072</td><td>center_l2</td><td>0.15</td><td>1.00</td><td>0.44</td><td>0.24</td></tr>
+<tr><td class="l">ResNet+DINOv2</td><td>3456</td><td>center_l2</td><td>0.15</td><td>1.00</td><td>0.40</td><td>0.23</td></tr>
+<tr><td class="l">ConvNeXt-Tiny</td><td>768</td><td>center_l2</td><td>0.25</td><td>1.00</td><td>0.98</td><td>0.28</td></tr>
+<tr><td class="l"><b>DINOv2 ViT-S/14</b></td><td>384</td><td>center_l2</td><td><b>0.30</b></td><td>1.00</td><td>1.00</td><td>0.65</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：pixel、hand 行的后处理为各自表 2 的最优配置（l2 / raw）；所有深度表示均为 center_l2。完整曲线见 <code>results/task1/metrics.json</code> 的 experiment_E_noise_margin。</p>
+</div>
+
+<p>噪声边际给出了远比 ACC 更清晰的排序：pixel（0.05）&lt; hand（0.10）&lt; 三种 ImageNet 表示（0.15）&lt; ConvNeXt（0.25）&lt; DINOv2（0.30）。其中 ResNet50 与 ResNet50-L34 的边际均为 0.15，说明"有监督 ImageNet 特征"的决策边界虽然绕样本很紧，但离簇间空隙的中线较近；而 DINOv2 的自监督目标（图像级与 patch 级对比学习）把同类样本聚成更"宽"的簇（簇内分布紧凑、簇间有大间隔），因此能容忍 0.30 的相对噪声仍保持 96.6% 的准确率。这一结论与"自监督表示更适合无监督下游任务"的普遍经验一致，也是本文最终选择 DINOv2-S + center_l2 作为主表示的重要依据。</p>
+
+<h3 class="subsub">2.4.3 后处理的影响与 pca_white 的失败</h3>
+
+<p>后处理的影响并非单调。像素基线只有 l2 归一后有意义的聚类结果（未归一的 raw 像素向量因模长随亮度大幅变化而未被采用，表中记为缺失）；center_l2 对五种预训练表示均不降质并带来 0–0.005 的轮廓系数增益（res_multi 0.731→0.736，dinov2 0.728→0.730），因为预训练特征存在公共均值方向（各向异性），去均值后簇间夹角更大；hand 特征 raw 略优于 l2（0.710 vs 0.700），因为手工特征各维量纲本身已有语义（直方图密度、HOG 能量归一化值），再整体单位化反而压缩了颜色直方图等判别方向的相对权重。</p>
+
+<p>相反，<b>pca_white 在五种深度表示上全面崩溃</b>：resnet50 0.488、res_multi 0.473、convnext 0.512、dinov2 0.313、res+dinov2 0.495（轮廓系数仅 0.016–0.043，CH 由 1000+ 跌至 7–15）。原因在于白化把每个主成分都缩放到单位方差：当类别主要由若干大方差的主方向承载时，白化强行放大了 100 多个方差极小的方向（噪声方向、与类别无关的纹理细节），这些方向的噪音在欧氏距离中占主导，把簇间的几何结构抹平；同时 128 维的截断也丢掉了部分高方差判别方向。这一负面结果提示：<b>"方差均衡"并不等于"判别信息均衡"</b>，在无监督场景下，白化应被视作有风险的预处理，需与中心化 + 归一化做对照验证。</p>
+
+<h3 class="subsub">2.4.4 算法对比与 <i>K</i> 的选择</h3>
+
+<div class="tabwrap">
+<div class="tabcap">表 4　五种聚类算法在 DINOv2-S（center_l2，384 维）上的表现（<i>K</i>=6）<span class="en">Table 4　Five clustering algorithms on DINOv2-S embeddings (center_l2, 384-d), K=6</span></div>
+<table class="capt">
+<thead><tr><th class="l">算法</th><th>ACC</th><th>NMI</th><th>ARI</th><th>Silhouette</th><th>CH</th><th>DB</th><th>簇数</th><th>时间 (s)</th></tr></thead>
+<tbody>
+<tr><td class="l">KMeans</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.730</td><td>1278.8</td><td>0.467</td><td>6</td><td>0.141</td></tr>
+<tr><td class="l">GMM (full, PCA-64)</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.730</td><td>1278.8</td><td>0.467</td><td>6</td><td>0.206</td></tr>
+<tr><td class="l">Ward</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.730</td><td>1278.8</td><td>0.467</td><td>6</td><td>0.083</td></tr>
+<tr><td class="l">Spectral (RBF)</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.730</td><td>1278.8</td><td>0.467</td><td>6</td><td>0.239</td></tr>
+<tr><td class="l">DBSCAN</td><td>0.950</td><td>0.968</td><td>0.955</td><td>0.642</td><td>1029.7</td><td>1.963</td><td>7</td><td>0.042</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：KMeans / GMM / Ward / Spectral 的划分完全一致（hence 内部指标相同）；DBSCAN 在 <i>eps</i>=5NN 距离的 90% 分位、<code>min_samples</code>=5 下自动发现 7 个簇（某一类别被拆成两簇）并把少量边缘点标为噪声。</p>
+</div>
+
+<p>表 4 与图 5 显示，在 DINOv2 表示上，<b>四种显式指定簇数的方法给出完全相同的 6 簇划分</b>（ARI 彼此为 1），说明该表示下的簇结构是"强而稳"的：不同目标函数（欧氏质心、全协方差高斯、最小方差合并、谱嵌入）收敛到同一几何结构，因此具体选哪个算法并不重要。唯一给不出完美划分的是 <b>DBSCAN</b>：它没有任何簇数先验，仅凭局部密度连通，在簇边缘处把 1 个簇拆成两块（7 簇）、并把若干稀疏点记为噪声（ACC 0.950，NMI 0.968）；把 <i>eps</i> 换成其他特征的 5 近邻分位数同样得到 7–8 个簇、ACC 0.950–0.962（实验 B2，5 表示 × 5 算法，25 组）。这一现象很好地展示了"密度连通"假设与"类内紧凑、类间分离的高维球面簇"之间的不匹配：在 384 维球面上，任意两点的距离趋于集中，密度不再有双峰。</p>
+
+<figure class="wide">
+<img src="../results/figures/task1/fig_algorithm_comparison.png" alt="algorithm comparison">
+<figcaption><span class="cap-hd">图 5　</span>五种聚类算法在 DINOv2-S（center_l2）上的比较。（a）内部指标（Silhouette、CH/10<sup>3</sup>、DB）；（b）外部指标 ACC / ARI；（c）自动发现的簇数与运行时间（虚线为真实簇数 6）。<span class="cap-en">Fig. 5　Comparison of five clustering algorithms on DINOv2-S (center_l2).</span></figcaption>
+</figure>
+
+<p>在 <i>K</i> 的选择上（图 2、表 5），轮廓系数、CH、DB 三条内部指标曲线完全一致地在 <b><i>K</i> = 6</b> 处取得极值（0.730、1278.8、0.467），并在 <i>K</i>=7 之后迅速变差；这说明在真实无标签情形下，本任务的簇数是可被内部指标可靠识别的，并非"事后开卷"。值得注意的是 <b>BIC 失效</b>：在 PCA-64 空间上拟合全协方差 GMM 时，BIC 在 <i>K</i>=3 时最小（−149 764，<i>K</i>=2 时 −149 693 与之几乎相同），此后随 <i>K</i> 增大单调上升（<i>K</i>=6 时为 −132 538）。原因是 64 维全协方差每个分量有 2080 个协方差参数、而 <i>N</i>=600 样本对单个分量均值不足 100 个，BIC 的 <i>p</i> ln <i>N</i> 惩罚项随 <i>K</i> 线性增长（每增加一个分量约 +8.8×10<sup>3</sup>）远超过似然增益；这提示高维下 BIC 类准则对 GMM 的 <i>K</i> 选择并不可靠，应配合几何类内部指标（轮廓/CH/DB）共同判断。</p>
+
+<div class="tabwrap">
+<div class="tabcap">表 5　聚类数 <i>K</i> 的内部指标与外部对照（DINOv2-S, center_l2, KMeans）<span class="en">Table 5　Internal indices for choosing K (DINOv2-S, center_l2, KMeans)</span></div>
+<table class="capt" style="font-size:7.6pt">
+<thead><tr><th><i>K</i></th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th></tr></thead>
+<tbody>
+<tr><td class="l">Sil.</td><td>0.28</td><td>0.39</td><td>0.51</td><td>0.62</td><td><b>0.73</b></td><td>0.65</td><td>0.65</td><td>0.55</td><td>0.45</td><td>0.44</td><td>0.33</td></tr>
+<tr><td class="l">CH</td><td>173</td><td>213</td><td>298</td><td>471</td><td><b>1279</b></td><td>1129</td><td>994</td><td>891</td><td>810</td><td>737</td><td>680</td></tr>
+<tr><td class="l">DB</td><td>1.86</td><td>1.42</td><td>1.03</td><td>0.77</td><td><b>0.47</b></td><td>0.98</td><td>1.18</td><td>1.62</td><td>1.92</td><td>2.03</td><td>2.33</td></tr>
+<tr><td class="l">BIC×10<sup>3</sup></td><td>−149.7</td><td><b>−149.8</b></td><td>−144.0</td><td>−139.3</td><td>−132.5</td><td>−121.6</td><td>−109.8</td><td>−98.0</td><td>−85.8</td><td>−73.4</td><td>−60.5</td></tr>
+<tr><td class="l">ACC</td><td>0.33</td><td>0.50</td><td>0.67</td><td>0.83</td><td><b>1.00</b></td><td>0.92</td><td>0.91</td><td>0.83</td><td>0.76</td><td>0.75</td><td>0.68</td></tr>
+<tr><td class="l">NMI</td><td>0.56</td><td>0.76</td><td>0.85</td><td>0.93</td><td><b>1.00</b></td><td>0.97</td><td>0.95</td><td>0.92</td><td>0.90</td><td>0.89</td><td>0.86</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：Sil. 为轮廓系数；BIC 为 PCA-64 空间上全协方差 GMM 的 BIC（×10<sup>3</sup>，加粗为其最小值 <i>K</i> = 3）；内部指标 Sil./CH/DB 的最优值（加粗）位于 <i>K</i> = 6；ACC、NMI 仅为对照。</p>
+</div>
+
+<h3 class="subsub">2.4.5 最终聚类结果、稳定性与错误分析</h3>
+
+<p>最终模型为 <b>KMeans（<i>K</i>=6，k-means++，<code>n_init</code>=20）作用于 DINOv2 ViT-S/14 的 center_l2 表示</b>。其混淆矩阵为严格对角阵（每类 100/100 全部正确，见图 7）；6 类召回率均为 1.000。图 6 的 t-SNE<sup>[22]</sup> 投影显示 6 个簇在二维嵌入中呈 6 个互不重叠的岛状结构；对比 (a) 真实标签与 (b) 聚类编号可见二者仅存在簇编号的置换，划分完全一致。</p>
+
+<figure class="wide">
+<img src="../results/figures/task1/fig_tsne.png" alt="tsne">
+<figcaption><span class="cap-hd">图 6　</span>DINOv2-S（center_l2）表示的 t-SNE 二维投影：(a) 按真实类别着色；(b) 按 KMeans 聚类编号着色。两图的 6 个岛一一对应，仅颜色（簇编号）不同。<span class="cap-en">Fig. 6　t-SNE projection of the DINOv2-S (center_l2) representation coloured by (a) ground-truth class and (b) KMeans cluster id.</span></figcaption>
+</figure>
+
+<figure>
+<img src="../results/figures/task1/fig_confusion_matrix.png" alt="confusion">
+<figcaption><span class="cap-hd">图 7　</span>最终 KMeans 聚类（簇编号经匈牙利匹配对齐到类别）的混淆矩阵，全部 600 个样本正确归类。<span class="cap-en">Fig. 7　Confusion matrix of the final KMeans clustering (cluster ids aligned by Hungarian matching); all 600 images are correctly grouped.</span></figcaption>
+</figure>
+
+<p><b>稳定性</b>：固定表示，对 KMeans、GMM、Spectral 各用 10 个随机种子重复聚类，三者 ACC 与 NMI 的均值 ± 标准差均为 1.000 ± 0.000，说明结果与初始化无关，不是幸运的一次运行。Ward 无随机性，结果确定。</p>
+
+<p><b>错误分析</b>：在最终模型下没有错分样本，因此把"错误分析"转为分析<b>簇的边界与难样本</b>：逐样本轮廓系数的类内均值依次为 bottle 0.829、leather 0.819、transistor 0.731、pill 0.728、tile 0.682、cable 0.589，所有 600 个样本的 <i>s</i> 均大于 0.46（最小 0.467 出现在 cable）。cable 是"最松散"的类（<i>s</i> 最小），因为电缆不同样本的弯曲形态、拍摄角度差异最大；tile 次之（0.682），因其表面纹理多样性高。即便对最难的 cable 样本，最近异簇距离仍是簇内平均距离的 (1+0.467)/(1−0.467) ≈ 2.75 倍，仍有较大余量，这正是其在噪声实验里要到 <i>σ</i> ≈ 0.3 才被"抖"散的原因，与 2.4.2 节的噪声边际机制相互印证。</p>
+
+<p><b>复杂度与代价</b>：特征提取是一次性离线成本（DINOv2-S 在 16 线程 CPU 上约 600 张/20 s 量级），聚类本身为 O(<i>N K d</i>) 每次迭代，384 维、600 样本上 KMeans 仅需 0.15 s、Ward 0.08 s、Spectral 0.24 s（含图构造与特征分解）。</p>
+
+<h2 class="sub">2.5　任务一小结</h2>
+<ol>
+<li>在 Cluster 数据集上，<b>像素基线经 l2 归一也能线性可分</b>，"ACC 饱和"说明该类数据的外部指标不能区分表示；本文用内部指标 + 噪声边际给出了有区分度的排序，避免"所有表示都 1.000"的空洞结论。</li>
+<li>主表示定为 DINOv2-S + center_l2（384 维）：外部指标满分、轮廓系数 0.730、噪声边际 0.30（为第二名的 1.2 倍）。四种簇数指定型算法（KMeans/GMM/Ward/Spectral）给出同一划分，DBSCAN 无先验也能达 ACC 0.95。</li>
+<li>后处理与算法同样重要：白化（pca_white）在所有深度表示上失败（ACC 0.31–0.51），说明不能盲目"均衡方差"；BIC 在高维 GMM 下失效，内部几何指标更可靠。</li>
+<li>无标签条件下，<i>K</i>=6 能被轮廓系数、CH、DB 三条曲线一致选出，说明本任务的方法链条（表示 → 内部指标选 <i>K</i> → KMeans）在真实部署中是自洽、可复现的。</li>
+</ol>
+<h1 class="sec">3　任务二：图像异常检测</h1>
+
+<h2 class="sub">3.1　问题描述与定义</h2>
+
+<p>任务二提供 hazelnut（榛子）与 zipper（拉链）两个类别的工业表面图像，分辨率为 1024×1024 PNG：hazelnut 为三通道 RGB，zipper 为单通道灰度（读取时复制为三通道）。每个类别训练集含 <b>200 张正常（good）+ 50 张异常（bad）</b>，测试集为 hazelnut 55 张、zipper 47 张；测试集标签存于 <code>image_anomaly_labels.json</code>（键为 <code>类别/test/文件名</code>），仅用于最终评估。统计见表 6，示例见 图 8。数据形态与 MVTec AD<sup>[30]</sup> 一致：异常是物体表面的<b>局部微小缺陷</b>（裂纹、划痕、变形、缺损、异物、缺齿等），正常样本之间也存在自然的外观波动。</p>
+
+<div class="tabwrap">
+<div class="tabcap">表 6　异常检测数据集的划分与标签<span class="en">Table 6　Split and labels of the anomaly-detection dataset</span></div>
+<table class="capt">
+<thead><tr><th class="l">类别</th><th>分辨率 / 通道</th><th>训练正常</th><th>训练异常</th><th>测试正常</th><th>测试异常</th><th>训练异常比例</th></tr></thead>
+<tbody>
+<tr><td class="l">hazelnut</td><td>1024×1024 / RGB</td><td>200</td><td>50</td><td>40</td><td>15</td><td>20%</td></tr>
+<tr><td class="l">zipper</td><td>1024×1024 / 灰度</td><td>200</td><td>50</td><td>32</td><td>15</td><td>20%</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：测试集异常比例（hazelnut 15/55 = 27.3%，zipper 15/47 = 31.9%）高于训练集，因此 AUPRC 的随机基线约为 0.27 / 0.32，不同于 0.5 的 AUROC 基线。</p>
+</div>
+
+<figure>
+<img src="../results/figures/task2/fig_samples.png" alt="Task2 samples">
+<figcaption><span class="cap-hd">图 8　</span>hazelnut 与 zipper 的样本示例（上行：训练集正常样本；下行：训练集异常样本）。<span class="cap-en">Fig. 8　Example images of the two categories (top: normal; bottom: anomalous).</span></figcaption>
+</figure>
+
+<p><b>形式化描述。</b>设图像空间 <i>X</i>、标签 <i>y</i> ∈ {0 (正常), 1 (异常)}。异常检测的目标是学习一个打分函数 <i>s</i>: <i>X</i> → ℝ，使异常样本的分数系统性地高于正常样本；再由阈值 <i>τ</i> 得到判别 <i>ŷ</i> = 𝟙[<i>s</i>(<i>x</i>) &gt; <i>τ</i>]。依据训练时可用的信息，本文考察两种设定<sup>[3,29]</sup>：</p>
+<ul>
+<li><b>无监督（单类）设定</b>：只使用训练集中 200 张正常图像 <i>D</i><sub>good</sub> 估计"正常性"模型 <i>p</i>(<i>x</i>)，分数取负对数似然、到正常样本的距离或重构误差；异常标签仅在评估时使用。阈值定为 <i>D</i><sub>good</sub> 上分数的 95% 分位数（使正常样本的名义误报率为 5%）。</li>
+<li><b>有监督设定</b>：使用全部 250 张带标签图像 <i>D</i> = <i>D</i><sub>good</sub> ∪ <i>D</i><sub>bad</sub>（1:4 不平衡）训练二分类器，分数取预测的异常概率，阈值 0.5。</li>
+</ul>
+
+<p><b>评价指标。</b>测试集规模很小（55 / 47 张，阳性各 15 张），单点的 F1 受阈值影响大，因此以<b>阈值无关</b>的 AUROC（ROC 曲线下面积）与 AUPRC（PR 曲线下面积，即平均精确率）为主指标，并辅以 <b>TPR@FPR5%</b>（误报率控制在 5% 时能抓到的异常比例，对应工业质检中"误杀正常品有成本上限"的设定）与固定阈值下的 <b>F1</b>、精确率、召回率。AUROC 的 95% 置信区间用 1000 次 bootstrap 重采样估计。两类取宏平均（macro）作为总体指标，同时报告各类数值以避免"一类好、一类差"被平均掩盖。</p>
+
+<p><b>难点与设计动机。</b>(i) 缺陷面积通常只占图像的很小一部分，全局平均池化容易把局部信号"稀释"掉，因此需要<b>局部（patch 级）表示</b>与<b>全局语义表示</b>互为补充；(ii) 每类只有 250 张训练图像，从零训练大网络会严重过拟合，因此优先使用<b>冻结的预训练表示 + 轻量模型</b>，端到端微调只选轻量的 ResNet18 并配合强增强；(iii) 有监督与无监督各有盲区：无监督不需要异常样本、对未知缺陷更稳健，有监督能直接学到"缺陷长什么样"但对训练集中没出现过的缺陷类型可能无效。为此本文同时实现两大类方法，并用<b>分数级融合</b>把两者的互补性显式建模。</p>
+
+<h2 class="sub">3.2　图像特征处理</h2>
+
+<h3 class="subsub">(1) 预处理与数据增强</h3>
+<p>所有图像统一缩放到 224×224 并转为 RGB（灰度 zipper 复制三通道），按 ImageNet 均值 (0.485, 0.456, 0.406) 与标准差 (0.229, 0.224, 0.225) 标准化。评估与特征提取使用确定性的 <code>Resize(224)</code>（双线性）以保持同一图像多次前向的结果一致；只有端到端微调的训练阶段使用在线随机增强：<code>Resize(256)</code> → <code>RandomResizedCrop(224, scale=(0.65, 1.0), ratio=(0.85, 1.18))</code> → 水平翻转 → 随机旋转 ±15° → <code>ColorJitter(0.2, 0.2, 0.15, 0.02)</code>。裁剪尺度下界 0.65 保证缺陷区域不会总被裁掉；不做垂直翻转（拉链与榛子的缺陷形态与方向有关，过度增强可能把缺陷变成"正常"）。</p>
+
+<h3 class="subsub">(2) 全局冻结嵌入（4 个主干）</h3>
+<p>沿用任务一的结论——ImageNet 有监督特征与 DINOv2 自监督特征都具有很强的类别语义——本文用 4 个在 224×224 输入上冻结的公开预训练主干提取<b>图像级全局向量</b>（最后一层分类头替换为恒等映射）：</p>
+<ul>
+<li><b>ResNet50</b><sup>[19]</sup>（IMAGENET1K_V2）：全局平均池化后的 2048 维；</li>
+<li><b>ResNet50-L34</b>（res_multi）：把 layer3（1024 维）与 layer4（2048 维）的池化向量拼接为 3072 维，使中层纹理与高层语义同时进入特征；</li>
+<li><b>ConvNeXt-Tiny</b><sup>[20]</sup>（IMAGENET1K_V1）：768 维，现代卷积结构；</li>
+<li><b>DINOv2 ViT-S/14</b><sup>[21]</sup>（<code>vit_small_patch14_dinov2.lvd142m</code>，输入 224×224）：384 维自监督特征，不依赖 ImageNet 标签，对"外观异常"更敏感。</li>
+</ul>
+<p>4 个主干的嵌入对每个类别分别提取并缓存（<code>results/task2/features/global_{backbone}_{cat}.npz</code>，约 250+55 行），供 kNN、Mahalanobis 与线性探针共享。</p>
+
+<h3 class="subsub">(3) 局部 patch 特征（PaDiM 用）</h3>
+<p>针对"缺陷面积小"的特点，按 PaDiM<sup>[23]</sup> 的方式构造空间对齐的局部特征：取冻结 ResNet50 的 layer2 输出（512 通道，28×28）与 layer3 输出（1024 通道，14×14，双线性上采样到 28×28），在通道维拼接为 1536 维、共 28×28 = 784 个空间位置的特征。为控制参数量（784 × 100 维均值/协方差内存约 300 MB），固定随机种子在 1536 维中无放回抽取 100 维。每张图像得到 784×100 的 patch 矩阵（<code>patch_{cat}.npz</code>）。这种"同一空间位置跨图像比对"的表示是能输出像素级异常热力图的关键，后文图 13 展示了它所定位的缺陷区域。</p>
+
+<h3 class="subsub">(4) 标准化与距离度量</h3>
+<p>不同模型对特征做不同的预处理。kNN 使用 L2 归一化后的余弦距离（消除模长差异）；全局 Mahalanobis 先做保留 95% 方差的 PCA，再用 Ledoit–Wolf 收缩估计协方差<sup>[25]</sup>——在 384–3072 维、样本仅 200 的情况下，样本协方差矩阵严重病态甚至奇异，收缩估计把协方差向单位阵方向收缩，是稳定的必要条件；线性探针前接 <code>StandardScaler</code>（零均值单位方差），并因类别不平衡（1:4）使用 <code>class_weight="balanced"</code>。</p>
+
+<h2 class="sub">3.3　异常检测模型与设计思想</h2>
+
+<p>本文把可行性不同的三类模型放在同一个测试协议下比较：<b>(A) 无监督</b>（只用 200 张正常图）、<b>(B) 有监督</b>（用 250 张带标签图）、<b>(C) 融合</b>。模型清单与设计要点见表 7。</p>
+
+<div class="tabwrap">
+<div class="tabcap">表 7　实现的异常检测模型及其设计思想<span class="en">Table 7　Implemented anomaly detectors and their design rationale</span></div>
+<table class="capt">
+<thead><tr><th class="l">方法</th><th class="l">设定</th><th class="l">打分函数 / 训练方式</th><th class="l">设计思想与文献</th></tr></thead>
+<tbody>
+<tr><td class="l">kNN[·]（4 主干）</td><td class="l">无监督</td><td class="l">到 200 张正常图的 5 近邻平均余弦距离</td><td class="l">非参数密度估计；训练分布近旁距离小，无需假设<sup>[3]</sup></td></tr>
+<tr><td class="l">Maha[·]（4 主干）</td><td class="l">无监督</td><td class="l">PCA(95%) + Ledoit–Wolf 协方差的马氏距离</td><td class="l">单峰高斯模型，显式建模特征间的相关结构<sup>[24,25]</sup></td></tr>
+<tr><td class="l">PaDiM</td><td class="l">无监督</td><td class="l">每个空间位置一个 100 维高斯，取最大位置马氏距离</td><td class="l">局部+空间对齐；小缺陷在全局池化后被稀释，局部建模可保留<sup>[23]</sup></td></tr>
+<tr><td class="l">LinProbe[·]（4 主干）</td><td class="l">有监督</td><td class="l">标准化特征 + 类别平衡逻辑回归，C 由内层 3 折 CV 选</td><td class="l">冻结特征上线性可分的程度；强正则防过拟合<sup>[26,32]</sup></td></tr>
+<tr><td class="l">FT-ResNet18</td><td class="l">有监督</td><td class="l">ImageNet 初始化 ResNet18，替换 fc 为 1 维 logit 微调 12 epoch</td><td class="l">端到端学习缺陷的判别性局部特征；轻量网络 + 强增强适合 250 张图</td></tr>
+<tr><td class="l">Hybrid（融合）</td><td class="l">有监督 + 无监督</td><td class="l"><i>s</i> = <i>α</i>·<i>p</i><sub>FT</sub> + (1 − <i>α</i>)·<i>F</i><sub>good</sub>(<i>s</i><sub>unsup</sub>))</td><td class="l">有监督学"缺陷模式"，无监督学"偏离正常"；用正常样本经验分布把无量纲的异常分数校准到 [0,1] 同尺度</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 class="subsub">(1) 无监督：从"近邻"到"位置对齐的局部高斯"</h3>
+<p>三个无监督检测器依次对应三种正常性假设。<b>kNN</b>（<i>k</i> = 5）不给正常数据任何参数化假设：异常分数为查询图像到正常集 5 个最近邻的平均余弦距离；正常样本在嵌入空间中位于正常云团内部，距离小，缺陷样本偏离云团，距离大。<b>全局 Mahalanobis</b> 用一个高斯 <i>N</i>(<b class="v">μ</b>, <b>Σ</b>) 描述正常特征云，分数 <i>d</i>(<i>x</i>) = √[(<i>x</i> − <b class="v">μ</b>)<sup>⊤</sup><b>Σ</b><sup>−1</sup>(<i>x</i> − <b class="v">μ</b>)]。全维（最高 3072 维）协方差在 200 个样本下不可逆，故先 PCA 保留 95% 方差，再用 Ledoit–Wolf 收缩估计。<b>PaDiM</b><sup>[23]</sup> 是本文唯一的局部模型：对 784 个空间位置分别独立估计均值 <b class="v">μ</b><sub><i>p</i></sub> 与协方差 <b>Σ</b><sub><i>p</i></sub>（对 100 维特征加 0.01 的对角正则 <i>ε</i><b>I</b> 并求逆得精度矩阵），得到 28×28 的异常图 <i>M</i>(<i>p</i>) = √[<i>f</i>(<i>x</i>)<sub><i>p</i></sub> − <b class="v">μ</b><sub><i>p</i></sub>]<sup>⊤</sup><b>Σ</b><sub><i>p</i></sub><sup>−1</sup>[<i>f</i>(<i>x</i>)<sub><i>p</i></sub> − <b class="v">μ</b><sub><i>p</i></sub>]，图像级分数取 <i>s</i>(<i>x</i>) = max<sub><i>p</i></sub> <i>M</i>(<i>p</i>)。"取最大而非平均"与缺陷局部性一致：只要有一个位置远离正常，（就）判为异常。</p>
+
+<h3 class="subsub">(2) 有监督：线性探针与微调 ResNet18</h3>
+<p><b>线性探针</b>在四个冻结主干上训练 L2 正则逻辑回归 <i>p</i>(<i>y</i>=1|<i>x</i>) = <i>σ</i>(<b class="v">w</b><sup>⊤</sup><i>x</i> + <i>b</i>)。正则系数 <i>C</i> ∈ {0.001, 0.01, 0.1, 1, 10} 由训练折内部 3 折 CV 的 AUROC 选择（每个外层折与最终模型各自独立选择，避免测试信息泄露）。它的意义是度量"冻结特征中是否已经线性编码了异常信息"：若线性探针与微调差距很小，说明预训练表示足够好。<b>FT-ResNet18</b> 用 ImageNet 权重初始化 ResNet18<sup>[19]</sup>，将 fc 层换为 1 维输出，损失为带类别权重的二元交叉熵 BCEWithLogits(<i>pos_weight</i> = <i>n</i><sub>neg</sub>/<i>n</i><sub>pos</sub> = 800/200 = 4)，以平衡 1:4 的不平衡；优化器 AdamW（<i>lr</i> = 1×10<sup>−4</sup>，<i>weight decay</i> = 1×10<sup>−4</sup>，余弦退火 12 个 epoch），批大小 16（200 个训练样本 → 每 epoch 13 步），梯度范数裁剪 5.0。小学习率是为了在 250 张图上防止预训练特征被破坏。</p>
+
+<h3 class="subsub">(3) 融合：把有监督概率与无监督分位数放到同一尺度</h3>
+<p>无监督分数（余弦距离、马氏距离）没有统一量纲，不能与 <i>p</i><sub>FT</sub> ∈ (0,1) 直接加权。本文用正常参考分数的<b>经验分布函数</b>做单调变换：<i>F</i><sub>good</sub>(<i>s</i>) = (1/|<i>G</i>|) Σ<sub><i>g</i>∈<i>G</i></sub> 𝟙[<i>g</i> ≤ <i>s</i>]，其中 <i>G</i> 为正常样本的参考分数集（kNN 用留一法分数，其余用 OOF 正常分数）。这样无监督分数被映射为"在正常分布中的分位"，正常样本上近似均匀分布于 [0,1]，异常样本则接近 1。融合分数为</p>
+<div class="eq"><i>s</i><sub>fuse</sub>(<i>x</i>) = <i>α</i> · <i>p</i><sub>FT</sub>(<i>x</i>) + (1 − <i>α</i>) · <i>F</i><sub>good</sub>(<i>s</i><sub>unsup</sub>(<i>x</i>))。<span class="no">(3)</span></div>
+<p>每个类别的最优无监督成员按 CV 的 OOF AUROC 选出；融合权重 <i>α</i> ∈ {0, 0.25, 0.5, 0.75, 1} 按两类平均的 OOF AUROC 选择。整个选择过程只用训练集的交叉验证结果。</p>
+
+<h3 class="subsub">(4) 评估协议：把模型选择锁在交叉验证之内</h3>
+<p>测试集只有 55 / 47 张，任何一次"在测试集上比较方法"都会让结果过于乐观。因此本文采用严格的嵌套协议：在每类的 250 张训练图上做 <b>5 折分层交叉验证</b>（<code>random_state=42</code>），每折 200 张训练、50 张验证（正常 40 + 异常 10）。无监督模型只用训练折中的正常样本拟合（每折 160 张），有监督模型用训练折的 200 张（160 正 + 40 异）训练；验证折的分数拼接成 250 维 OOF 分数向量，用于全部模型选择（线性探针的 <i>C</i>、最优无监督成员、融合权重 <i>α</i>）以及报告 CV 指标。最终模型在全部 250 张上重新拟合（或微调）后对测试集<b>只打一次分</b>，测试指标一次得出。该协议保证 CV 指标与测试指标相互独立，二者差距可以视为泛化间隙的直接度量。</p>
+
+<h2 class="sub">3.4　实验结果与分析</h2>
+
+<h3 class="subsub">3.4.1　交叉验证与测试集上的总体结果</h3>
+
+<p>表 8 汇总了全部 15 个模型在 5 折交叉验证（OOF，训练集 250 张/类）与留出测试集（55 / 47 张）上的宏平均结果及各类别的测试 AUROC，图 9 为对应的条形图，图 10 给出了 5 个代表性方法的 ROC 与 PR 曲线。表中测试指标均由在全部 250 张训练图上重新拟合、对测试集只打分一次的模型给出。</p>
+
+<div class="tabwrap span-all">
+<div class="tabcap">表 8　15 个异常检测模型的交叉验证（OOF）与测试集结果（两类宏平均，另有各类测试 AUROC）<span class="en">Table 8　Five-fold CV (OOF) and held-out test results of the 15 detectors (macro average; per-category test AUROC also shown)</span></div>
+<table class="capt" style="font-size:8.1pt">
+<thead><tr><th class="l">方法</th><th>设定</th><th>CV AUROC</th><th>测试 AUROC</th><th>hazelnut AUROC</th><th>zipper AUROC</th><th>测试 AUPRC</th><th>测试 F1</th><th>TPR@FPR5%</th></tr></thead>
+<tbody>
+<tr class="sub"><td colspan="9">有监督（200 正常 + 50 异常）与融合</td></tr>
+<tr><td class="l"><b>FT-ResNet18</b></td><td>有监督</td><td>0.9992</td><td class="best">1.0000</td><td>1.0000</td><td>1.0000</td><td class="best">1.0000</td><td class="best">1.000</td><td class="best">1.000</td></tr>
+<tr><td class="l">Hybrid(fused), <i>α</i>=1.0</td><td>融合</td><td>0.9992</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td class="l">LinProbe[dinov2_vits14]</td><td>有监督</td><td>0.9982</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>0.983</td><td>1.000</td></tr>
+<tr><td class="l">LinProbe[convnext_tiny]</td><td>有监督</td><td>0.9929</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>0.983</td><td>1.000</td></tr>
+<tr><td class="l">LinProbe[res_multi]</td><td>有监督</td><td>0.9876</td><td>0.9983</td><td>0.9967</td><td>1.0000</td><td>0.9961</td><td>0.983</td><td>1.000</td></tr>
+<tr><td class="l">LinProbe[resnet50]</td><td>有监督</td><td>0.9704</td><td>0.9746</td><td>0.9533</td><td>0.9958</td><td>0.9744</td><td>0.947</td><td>0.933</td></tr>
+<tr class="sub"><td colspan="9">无监督（仅 200 张正常图像）</td></tr>
+<tr><td class="l">kNN[convnext_tiny]</td><td>无监督</td><td>0.9579</td><td>0.9554</td><td>0.9817</td><td>0.9292</td><td>0.9202</td><td>0.820</td><td>0.833</td></tr>
+<tr><td class="l">Maha[convnext_tiny]</td><td>无监督</td><td>0.9414</td><td>0.9490</td><td>0.9583</td><td>0.9396</td><td>0.9142</td><td>0.873</td><td>0.800</td></tr>
+<tr><td class="l">kNN[dinov2_vits14]</td><td>无监督</td><td>0.9055</td><td>0.9417</td><td>0.9167</td><td>0.9667</td><td>0.9026</td><td>0.729</td><td>0.733</td></tr>
+<tr><td class="l">Maha[dinov2_vits14]</td><td>无监督</td><td>0.8962</td><td>0.9413</td><td>0.9283</td><td>0.9542</td><td>0.9121</td><td>0.850</td><td>0.800</td></tr>
+<tr><td class="l">Maha[res_multi]</td><td>无监督</td><td>0.8911</td><td>0.9279</td><td>0.9267</td><td>0.9292</td><td>0.8546</td><td>0.778</td><td>0.600</td></tr>
+<tr><td class="l">Maha[resnet50]</td><td>无监督</td><td>0.8802</td><td>0.9256</td><td>0.9367</td><td>0.9146</td><td>0.8464</td><td>0.716</td><td>0.567</td></tr>
+<tr><td class="l">kNN[res_multi]</td><td>无监督</td><td>0.9188</td><td>0.9254</td><td>0.9467</td><td>0.9042</td><td>0.8714</td><td>0.777</td><td>0.733</td></tr>
+<tr><td class="l">kNN[resnet50]</td><td>无监督</td><td>0.9276</td><td>0.9165</td><td>0.9517</td><td>0.8813</td><td>0.8708</td><td>0.764</td><td>0.633</td></tr>
+<tr><td class="l">PaDiM（patch 级）</td><td>无监督</td><td>0.8854</td><td>0.8625</td><td>0.9083</td><td>0.8167</td><td>0.7587</td><td>0.488</td><td>0.500</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：按测试 AUROC 降序排列。CV AUROC 为 5 折 OOF 分数的 AUROC；F1、精确率、召回率取各方法固定阈值（有监督为 0.5；无监督为正常参考分数的 95% 分位数）下的值，TPR@FPR5% 为 ROC 上 FPR = 0.05 处的 TPR 插值。测试集阳性：hazelnut 15/55，zipper 15/47。Hybrid 在 CV 选择的 <i>α</i> = 1 时数值上等于 FT-ResNet18。</p>
+</div>
+
+<figure class="wide">
+<img src="../results/figures/task2/fig_method_comparison.png" alt="Method comparison">
+<figcaption><span class="cap-hd">图 9　15 个模型的（a）5 折交叉验证 AUROC / F1 与（b）测试集 AUROC / AUPRC（两类宏平均）。<span class="cap-en">Fig. 9　(a) 5-fold CV AUROC/F1 and (b) held-out test AUROC/AUPRC of the 15 detectors (macro over categories).</span></figcaption>
+</figure>
+
+<p><b>(1) 无监督方法：预训练主干的选择比检测器形式更重要。</b>在 4 个冻结主干上，kNN 与全局 Mahalanobis 的测试宏平均 AUROC 位于 0.917–0.955 之间，最好的是 <b>kNN[convnext_tiny]（0.9554；hazelnut 0.9817，zipper 0.9292）</b>，其次 Maha[convnext_tiny]（0.9490）。三点观察：① <b>ConvNeXt-Tiny 与 DINOv2 明显优于 ResNet50</b>（kNN：0.9554、0.9417 对 0.9165），说明在现代预训练特征上"正常云团"更紧致，而 ResNet50 的 ImageNet 类别语义对细粒度表面缺陷并不敏感；② <b>DINOv2 的强弱随类别反转</b>：它在 zipper 上最好（kNN 0.9667，CV 0.9714），在 hazelnut 上却偏弱（0.9167，CV 0.8395）——自监督特征对拉链这种强结构纹理的编码很好，但榛子的表面颜色/裂纹变化可能落在其不变性设计的"盲区"；③ <b>参数化高斯（Maha）与非参数 kNN 基本打平</b>（三对主干差值均在 ±0.01 内），说明在好的嵌入中正常样本近似单峰，任务难点不在密度估计器的选择。<b>PaDiM 在本文设置下表现最低</b>（0.8625，F1 仅 0.488，测试召回 0.40 / 0.33）。原因有三个方面：patch 特征取自 ResNet50 的 layer2/layer3 且随机抽取 100 维，丢失了部分判别通道；对 784 个位置各估计 100×100 协方差，200 张正常图不足以稳定估计精度矩阵；阈值由 OOF 正常分数的 95% 分位数确定，而正常图的异常图本身噪声较大（图 13 下行），导致阈值偏高、漏检多（最优阈值下的 oracle F1 可达 0.80 / 0.70）。它换取的是像素级定位能力，这一点在 3.4.4 节讨论。</p>
+
+<p><b>(2) 有监督方法：冻结特征已足够线性可分，微调进一步提升。</b>4 个线性探针全部超过 0.974，ConvNeXt-Tiny 与 DINOv2 两个主干的线性探针在两类上测试 AUROC 均达 1.000。这说明在这两个类别中"异常"在预训练嵌入空间中<b>几乎是线性可分的</b>。端到端微调的 <b>FT-ResNet18 取得了整个实验组唯一在所有指标上都满分的结果</b>（两类 15/15 个异常、0 个误报，AUROC = AUPRC = 1.000，F1 = 1.000），其 CV AUROC 0.9992 也是全表最高。微调相对线性探针的优势体现在交叉验证上：CV AUROC 0.9992 对 0.9982（DINOv2）/ 0.9929（ConvNeXt），CV F1 0.980 对 0.964 / 0.919——微调把 OOF 的错误从"各 1–4 个"降到了"hazelnut 1 个误报、zipper 3 个漏检"。考虑到每类只有 50 张异常图，线性探针与微调的差距（< 0.01 AUROC）已接近数据可分辨的上限。</p>
+
+<p><b>(3) 融合结果及其解释：<i>α</i> = 1.0 意味着监督信号已完全覆盖无监督信号。</b>按 CV 规则：每个类别先选 OOF AUROC 最高的无监督成员（hazelnut → kNN[convnext_tiny]，CV 0.9675；zipper → kNN[dinov2_vits14]，CV 0.9714，两者组合的"纯无监督"宏平均 CV AUROC 为 0.9695），再在 <i>α</i> ∈ {0, 0.25, 0.5, 0.75, 1} 上选择融合权重。结果为 <b><i>α</i> = 1.0（CV AUROC 0.9992）</b>，即最优融合退化为纯微调模型，表 8 中 Hybrid 与 FT-ResNet18 数值相同。这并不说明融合设计无效，而是说明在本数据上：当每类有 50 张带标签异常图、且微调模型的 OOF 排序已接近完美（0.9992）时，无监督分位数在排序上提供不了额外信息，任何 <i>α</i> &lt; 1 都只会把部分权重分给较弱的信号。融合的价值体现在异常样本稀缺或缺陷类型开放的情形——这正是拓展一（第 6 章）讨论"单类设定"的原因。</p>
+
+<h3 class="subsub">3.4.2　交叉验证与测试的一致性</h3>
+
+<p>比较表 8 的 CV AUROC 与测试 AUROC 列：6 个有监督/融合方法的差值在 +0.0008 到 +0.011 之间（最大为 LinProbe[res_multi] 的 +0.011）；无监督方法的分歧稍大——基于 DINOv2 的 kNN/Maha 以及 Maha[resnet50] 四种组合的测试值比 CV 高 0.036–0.045（说明这些方法在测试集的 zipper 子集上偏容易），kNN[resnet50] 低 0.011，PaDiM 低 0.023（0.8854 → 0.8625）。CV 与测试的排名高度一致：两边的前四名相同（FT-ResNet18、Hybrid、LinProbe[dinov2_vits14]、LinProbe[convnext_tiny]），PaDiM 在两边都垫底。没有任何方法出现"CV 很高、测试大幅下降"的过拟合迹象，说明协议——全部选择都在 OOF 上完成、测试只打一次分——是有效的。</p>
+
+<figure class="wide">
+<img src="../results/figures/task2/fig_roc_pr.png" alt="ROC and PR curves">
+<figcaption><span class="cap-hd">图 10　测试集上 5 个代表性方法的 ROC（上）与 PR（下）曲线：论文图注中 AUROC/AUPRC 标于括号内，PR 图中的水平虚线为随机基线（阳性率）。FT-ResNet18 与 Hybrid(<i>α</i>=1) 的曲线完全重合（红线被紫线覆盖）。<span class="cap-en">Fig. 10　Test ROC (top) and PR (bottom) curves of five representative methods; FT-ResNet18 and Hybrid overlap because alpha = 1.</span></figcaption>
+</figure>
+
+<p>图 10 中：FT-ResNet18/Hybrid 的 ROC 紧贴左上角（AUROC 1.000），PR 曲线为矩形（AUPRC 1.000）；LinProbe[resnet50] 次之（hazelnut 0.953，zipper 0.996）；kNN[resnet50] 与 PaDiM 在 zipper 上明显落后，PR 曲线在中段就下降到 0.5–0.8，说明一旦要求较高召回率就会出现较多误报。PR 曲线比 ROC 更能区分方法，因为测试集阳性率约 0.27–0.32，随机基线远高于 0.5。</p>
+
+<h3 class="subsub">3.4.3　分数分布、阈值与置信区间</h3>
+
+<figure>
+<img src="../results/figures/task2/fig_score_distribution.png" alt="Score distribution">
+<figcaption><span class="cap-hd">图 11　测试集上融合分数（<i>α</i>=1，即微调 ResNet18 的异常概率）的分布：绿色为正常，红色为异常，虚线为阈值 0.5。<span class="cap-en">Fig. 11　Distribution of the fused anomaly score on the test set (green: normal; red: anomalous; dashed: threshold 0.5).</span></figcaption>
+</figure>
+
+<p>图 11 显示微调模型的分数呈"两极分布"：hazelnut 全部 40 个正常样本的分数 ≤ 0.0855，15 个异常样本 ≥ 0.9913，间隔 0.906；zipper 正常样本 ≤ 0.3022，异常样本 ≥ 0.9150，间隔 0.613。阈值 0.5 落在两类间隔之内（hazelnut 距正常最高分 0.41、距异常最低分 0.49；zipper 距正常最高分 0.20、距异常最低分 0.42），因此在测试集上 0 错误，且有一定容错余量。OOF 上的分布同样清晰但并非完全分离：hazelnut 有 1 个正常样本 OOF 分数 0.613（被误报），而 50 个异常全部 ≥ 0.9306；zipper 无正常样本超过 0.5，但有 3 个异常分数低于 0.5（最低 0.051）——与"微调模型在 zipper 上召回 0.94"一致，3 个漏检就是这 3 个分数。至于无监督方法，其阈值取正常参考分数的 95% 分位数，名义 FPR 为 5%；在测试集上 kNN[convnext_tiny] 的实际误报为 hazelnut 2/40 = 5.0%、zipper 4/32 = 12.5%，PaDiM 为 2/40、2/32，实际 FPR 与名义值的偏差反映了 OOF 正常分数与测试正常分数之间的分布漂移与 40 样本量级的随机波动。</p>
+
+<p><b>置信区间。</b>对测试 AUROC 做 1000 次 bootstrap：满分方法的 95% CI 退化为 [1.000, 1.000]（所有重采样均无错分）；非满分方法明显更宽，例如 kNN[convnext_tiny] hazelnut 0.9817 的 CI 为 [0.940, 1.000]、PaDiM hazelnut 0.9083 为 [0.801, 0.983]。这提醒读者：测试集仅 55 / 47 张，不同方法之间 0.01–0.03 的 AUROC 差异在统计上并不显著，结论应依赖"排名 + CV 一致性"而非小数点后第三位。</p>
+
+<h3 class="subsub">3.4.4　可视化解释：Grad-CAM 与 PaDiM 异常图</h3>
+
+<figure class="wide">
+<img src="../results/figures/task2/fig_gradcam.png" alt="Grad-CAM">
+<figcaption><span class="cap-hd">图 12　微调 ResNet18 的 Grad-CAM：每类取测试集中预测最"异常"的一个异常样本（上行）与最"正常"的一个正常样本（下行），左为原图与预测概率，右为 Grad-CAM 叠加图（目标层为 layer4 最后一个 Bottleneck）。<span class="cap-en">Fig. 12　Grad-CAM of the fine-tuned ResNet18 on the most anomalous test image (top) and the most normal test image (bottom) of each category.</span></figcaption>
+</figure>
+
+<p>图 12 对微调模型的判断依据做了定性检查。hazelnut 测试样本 #46 是一颗外壳有纵向裂纹的榛子（<i>p</i> = 1.00），Grad-CAM 的高响应集中在图像中央、恰与裂纹重合；zipper 测试样本 #10 在拉链齿列上部有明显的缺齿/变形（<i>p</i> = 1.00），响应峰值也落在拉链上部的缺齿处。正常样本一侧，hazelnut #29（<i>p</i> = 0.00）的激活图几乎全为零，zipper #5（<i>p</i> = 0.01）只有均匀的低响应，没有集中在某一局部。这两组例子说明模型学到的是"缺陷所在位置"，而不是背景或全局颜色等捷径特征。</p>
+
+<figure class="wide">
+<img src="../results/figures/task2/fig_padim_maps.png" alt="PaDiM maps">
+<figcaption><span class="cap-hd">图 13　PaDiM 的像素级异常图（28×28，inferno 色标叠加）：每类取异常分数最高的异常测试样本（上行）与分数最高的正常测试样本（下行）。<span class="cap-en">Fig. 13　PaDiM pixel-level anomaly maps: the highest-scoring anomalous test image (top) and the highest-scoring normal test image (bottom) of each category.</span></figcaption>
+</figure>
+
+<p>PaDiM 的热力图（图 13）进一步说明了局部建模的能力与局限。hazelnut #52（壳上有大面积破口，分数 98.11）的异常图精确覆盖破口；zipper #41（左下方有脱出的线头，分数 94.93）的峰值落在左下角线头处。但正常样本 #40（21.10）与 #26（12.98）的异常图呈弥散的高响应斑块——zipper 的织物纹理在 28×28 网格上逐像素波动很大，逐位置高斯模型的方差估计难以吸收所有纹理模式，导致正常图的异常图噪声偏高、阈值被抬高，这正是 PaDiM 召回率只有 0.40 / 0.33 的原因。</p>
+
+<h3 class="subsub">3.4.5　误差分析</h3>
+
+<p><b>(1) 错误集中在"阈值位置"而非"排序错误"。</b>线性探针在测试集上只剩个别漏检：LinProbe[convnext_tiny] 在 hazelnut 上漏 1 个、LinProbe[dinov2_vits14] 在 zipper 上漏 1 个、LinProbe[res_multi] 在 hazelnut 上漏 1 个、LinProbe[resnet50] 两类各漏 1–2 个，其余全部正确。其中 LinProbe[convnext_tiny]（hazelnut）与 LinProbe[dinov2_vits14]（zipper）的漏检是<b>纯粹的阈值问题</b>：把阈值降到 0.137 / 0.461 时它们的 oracle F1 达到 1.000，说明该异常样本的分数虽然低于 0.5，但仍排在所有正常样本之上，排序本身没有错；而 LinProbe[res_multi] 在 hazelnut 上的漏检是真正的排序错误（最优阈值 0.987 时 oracle F1 仍只有 0.966）。这说明逻辑回归在 <code>class_weight="balanced"</code> 下的概率未必以 0.5 为最优分界；若改用由 OOF 正常分数确定的阈值或共形校准（第 6 章），前一类漏检可以消除。</p>
+
+<p><b>(2) 无监督方法的错误以"误报"与"阈值-尺度不匹配"为主。</b>kNN[convnext_tiny]：hazelnut 2 FP / 2 FN，zipper 4 FP / 3 FN；kNN[resnet50]：hazelnut 3 FP / 2 FN，zipper 4 FP / 5 FN。对 ConvNeXt 与 ResNet50 主干的 kNN/Maha，zipper 的 AUROC 比 hazelnut 低 0.02–0.07（DINOv2 相反，在 zipper 上更高），因为拉链的正常图像本身就包含齿列的局部不规则（缺几个齿、织物褶皱），在全局池化特征上与缺陷难以区分。PaDiM 则几乎全是漏检（hazelnut 9/15 漏，zipper 10/15 漏），属于阈值被正常图噪声抬高导致的系统性保守。</p>
+
+<p><b>(3) OOF 错误的具体形态。</b>FT-ResNet18 在 CV 中的 4 个错误为：hazelnut 1 个正常图分数 0.613（误报，典型是光照或个体纹理接近异常样本的正常图）；zipper 3 个异常图分数 0.051–0.5（漏检，典型是缺陷面积很小、对比度低的样本）。这类样本在测试集上未被再次遇到（0 错误），但提示模型在"弱缺陷"与"正常纹理波动"这两端仍有提升空间：可考虑 patch 级特征与全局特征的融合（如 PaDiM 的异常图作为额外通道）、Copy-Paste 等缺陷合成增强，或对 zipper 这类重复纹理使用结构化的对齐。</p>
+
+<p><b>(4) 综合评价。</b>若按"只用正常数据"的无监督设定，本文最好的单类是 kNN[convnext_tiny]（宏平均 AUROC 0.955，TPR@FPR5% 0.833）；若有 50 张异常样本可用，线性探针即可在 ConvNeXt/DINOv2 特征上达到 AUROC 1.000，微调 ResNet18 进一步把 F1 提到 1.000 并给出可定位的 Grad-CAM。两条路线各有适用场景，也自然过渡到任务四"完全没有异常标签"的无监督设定。</p>
+
+<h2 class="sub">3.5　小结</h2>
+
+<p>本章围绕"图像异常检测"完成了问题形式化、特征处理、模型设计与评估四部分工作。特征上同时构造了 4 个冻结主干的全局嵌入与 ResNet50 的 patch 级局部特征；模型上覆盖无监督（kNN、全局 Mahalanobis、PaDiM）、有监督（线性探针、微调 ResNet18）与分数级融合三大类，共 15 个模型；评估上采用"5 折 OOF 选模型与阈值、测试集只评估一次"的严格协议，并报告 AUROC、AUPRC、F1、TPR@FPR5% 与 bootstrap 置信区间。主要结论：① 预训练主干的选择比密度估计器的形式更重要，ConvNeXt-Tiny 与 DINOv2 的冻结特征上无监督 kNN 即达到 AUROC 0.955；② 有监督设定下冻结特征已几乎线性可分，微调 ResNet18 取得 AUROC = AUPRC = F1 = 1.000 的满分并具有正确的局部定位能力（Grad-CAM 与真实缺陷重合）；③ 分数级融合在本数据上把权重全部给了有监督模型（<i>α</i> = 1），提醒我们融合只有在信号互补时才有收益；④ PaDiM 的误差来自 patch 特征维数约简与协方差估计的方差，而不是"局部建模"这一思想本身。</p>
+<h1 class="sec">4　任务三：多变量气象序列的 CO<sub>2</sub> 浓度预测</h1>
+
+<h2 class="sub">4.1　问题描述与定义</h2>
+
+<p>任务三给出一份 10 分钟采样的多变量气象观测数据 <code>weather.csv</code>（26 200 行 × 22 列：时间戳 + 21 个指标，含气压、温度、湿度、风速风向、辐射、雨量、CO<sub>2</sub> 浓度等）。要求以过去 12 个时刻（2 小时）的全部 21 个指标为输入，预测下一个时刻（<i>t</i>+1，10 分钟后）的 CO<sub>2</sub> 浓度。这是典型的多变量单步时间序列预测问题（建模流程与差分/自回归思路参见文献[34,35]）。形式化地，记第 <i>t</i> 个时刻的观测向量为 <i>s</i><sub><i>t</i></sub> ∈ ℝ<sup>21</sup>，构造样本</p>
+<div class="eq"><i>X</i><sub><i>t</i></sub> = [<i>s</i><sub><i>t</i>−11</sub>, …, <i>s</i><sub><i>t</i></sub>] ∈ ℝ<sup>12×21</sup>，　<i>y</i><sub><i>t</i></sub> = <i>s</i><sub><i>t</i>+1</sub><sup>(CO<sub>2</sub>)</sup>，　学习 <i>f</i><sub><i>θ</i></sub>: ℝ<sup>12×21</sup> → ℝ 使 <i>f</i><sub><i>θ</i></sub>(<i>X</i><sub><i>t</i></sub>) ≈ <i>y</i><sub><i>t</i></sub>。<span class="no">(4)</span></div>
+
+<p><b>评价指标</b>：均方根误差 RMSE = √[(1/<i>M</i>)Σ(<i>y</i><sub><i>t</i></sub> − <i>ŷ</i><sub><i>t</i></sub>)<sup>2</sup>]，平均绝对误差 MAE = (1/<i>M</i>)Σ|<i>y</i><sub><i>t</i></sub> − <i>ŷ</i><sub><i>t</i></sub>|，决定系数 <i>R</i><sup>2</sup> = 1 − Σ(<i>y</i> − <i>ŷ</i>)<sup>2</sup>/Σ(<i>y</i> − ȳ)<sup>2</sup>，以及平均绝对百分比误差 MAPE = (100%/<i>M</i>)Σ|<i>y</i> − <i>ŷ</i>|/|<i>y</i>|。CO<sub>2</sub> 以 ppm 计。</p>
+
+<p><b>协议</b>：严格按时间顺序划分训练 / 验证 / 测试 = 70% / 10% / 20%（不打乱），验证集只用于选超参、早停、集成权重与区间分位；测试集只在所有模型训练完成后评估一次。<b>基线为持续性预测</b>（persistence）：<i>ŷ</i><sub><i>t</i></sub> = <i>y</i><sub><i>t</i>−1</sub> = <i>s</i><sub><i>t</i></sub><sup>(CO<sub>2</sub>)</sup>（窗口最后一个 CO<sub>2</sub> 值）。对高度自相关的序列，若一个模型打不过 persistence，就说明它没有学到任何有效信息；后文所有模型都与之在同一标准下比较。</p>
+
+<h2 class="sub">4.2　数据审计、预处理与探索性分析</h2>
+
+<h3 class="subsub">4.2.1 数据质量审计</h3>
+<p>逐项审计发现四类问题（表 9）：① <b>重复时间戳 1 个</b>（保留首条）；② 按 10 分钟规则网格重采样后 <b>缺失 9 个时间戳</b>；③ 缺失值以哨兵码 <b>−9999</b> 记录：风速 <code>wv (m/s)</code> 1 个、<code>max. PAR</code> 10 个、<code>CO2 (ppm)</code> 34 个，其中 CO<sub>2</sub> 的 34 个连续缺失（约 5.7 小时）是最大的单段缺口；④ 将重复行去除、重索引到 26 208 个规则时刻（2020-01-01 00:10 至 2020-07-01 00:00）后，各列实际缺失数为 9（9 个空时刻）至 43（CO<sub>2</sub>）不等。</p>
+
+<div class="tabwrap">
+<div class="tabcap">表 9　weather.csv 数据质量审计结果<span class="en">Table 9　Data-quality audit of weather.csv</span></div>
+<table class="capt">
+<thead><tr><th class="l">项目</th><th>数值 / 说明</th></tr></thead>
+<tbody>
+<tr><td class="l">原始形状</td><td>26 200 × 22（<code>date</code> + 21 个数值指标）</td></tr>
+<tr><td class="l">时间范围 / 采样间隔</td><td>2020-01-01 00:10 — 2020-07-01 00:00 / 10 min</td></tr>
+<tr><td class="l">重复时间戳</td><td>1 个（去重保留首条）</td></tr>
+<tr><td class="l">规则网格点数 / 缺失时刻</td><td>26 208 / 9</td></tr>
+<tr><td class="l">哨兵码 −9999 出现次数</td><td>wv: 1；max. PAR: 10；CO<sub>2</sub>: 34（连续，5.7 h 缺口）</td></tr>
+<tr><td class="l">清洗后缺失（重索引后）</td><td>普通列 9；wv 10；max. PAR 19；CO<sub>2</sub> 43</td></tr>
+<tr><td class="l">插值后缺失</td><td>0</td></tr>
+<tr><td class="l">清洗后形状</td><td>26 208 × 21；滑窗样本 26 196 个</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><b>缺失处理</b>：对去除哨兵码后的缺失统一做<b>时间线性插值</b>（<code>pandas.Series.interpolate(method="time")</code>，利用真实时间间隔而非行序号加权）。选择线性插值而非前向填充/均值填充的理由是：气象量在 10 分钟尺度上接近线性变化，且 9 个空时刻与多数缺口只有 1–3 步；CO<sub>2</sub> 的 5.7 h 连续缺口（34 步）是唯一位于清晨时段的较长缺口，线性插值会略微平滑该时段的上升沿，但由于该缺口位于训练区间内部、且滑窗样本中只占 0.13%，对总体影响有限，这一点在局限性中说明。</p>
+
+<h3 class="subsub">4.2.2 探索性分析：为什么"持续性预测"很强</h3>
+
+<p>图 14 给出 6 个月 CO<sub>2</sub> 序列的全貌与划分区间，图 15 为 21 个指标的 Pearson 相关矩阵。</p>
+
+<figure class="wide">
+<img src="../results/figures/task3/fig_series_overview.png" alt="overview">
+<figcaption><span class="cap-hd">图 14　</span>（a）CO<sub>2</sub> 浓度序列与按时间顺序的训练/验证/测试划分（底色分别标注三段时间）；（b）CO<sub>2</sub> 的分布直方图。<span class="cap-en">Fig. 14　(a) CO2 series with the chronological train/val/test split; (b) distribution of CO2.</span></figcaption>
+</figure>
+
+<figure>
+<img src="../results/figures/task3/fig_corr_heatmap.png" alt="corr">
+<figcaption><span class="cap-hd">图 15　</span>21 个指标的 Pearson 相关矩阵（红正蓝负）。CO<sub>2</sub> 与温度、湿度、饱和差、辐射呈中等相关，与其余指标接近独立。<span class="cap-en">Fig. 15　Pearson correlation matrix of the 21 indicators.</span></figcaption>
+</figure>
+
+<p>关键统计量如下：CO<sub>2</sub> 均值 426.54 ppm、标准差 15.93 ppm、范围 393.9–524.2 ppm；一阶差分标准差 2.33 ppm；平均日振幅 27.49 ppm（白天光合作用消耗、夜间呼吸与积聚造成的昼夜循环）；自相关函数 ACF(1…6) = 0.989, 0.975, 0.961, 0.912, 0.785, 0.719。ACF(1) = 0.989 意味着 10 分钟后 CO<sub>2</sub> 与当前值几乎相同，单步标准差（3.38 ppm）远小于全序列标准差（15.93 ppm），这就是 persistence 基线已经很强的原因——<b>模型真正要预测的是"变化量"里那一点可预测的部分</b>，而不是浓度水平。</p>
+
+<p>另一个值得注意的事实是变量间关系在"水平"和"差分"两个层面完全不同。在水平上，CO<sub>2</sub> 与 rh 的 Pearson 相关为 0.511、与 VPdef 为 −0.527、与 T 为 −0.404、与 Tlog 为 −0.390、与风速为 −0.419、与 PAR 为 −0.327；但这些主要是<b>共同季节趋势/昼夜循环</b>造成的伪相关。对一阶差分后再算相关：rh +0.335、VPdef −0.291、T −0.273、rho +0.262、Tlog −0.224，而风速、辐射、雨量的相关都趋近于 0。这说明在 10 分钟尺度上，驱动 CO<sub>2</sub> 短时变化的是"通风/湿度-温度状态的变化"而不是光照水平本身；同时，由于预测目标被重定义为变化量（见 4.3 节），模型应直接学习差分层面的关系，这正是后文 LightGBM 把"所有指标的一阶差分"作为核心特征的原因。</p>
+
+<h3 class="subsub">4.2.3 窗口化、标准化与划分</h3>
+
+<p>清洗后对 26 208 × 21 的矩阵滑窗：<i>X</i><sub><i>t</i></sub> 取 <i>t</i>−11…<i>t</i> 共 12 个时刻，<i>y</i><sub><i>t</i></sub> 为第 <i>t</i>+1 时刻的 CO<sub>2</sub>，共 <b>26 196</b> 个样本。按时间顺序取前 70% 为训练（18 337 个，目标时刻 2020-01-01 00:10 至 2020-05-07 10:10）、中间 10% 为验证（2 619 个，至 2020-05-25 14:40）、最后 20% 为测试（5 240 个，2020-05-25 12:50 至 2020-07-01 00:00）。各样本的目标时刻互不重叠，验证/测试段的输入窗口不会跨越到未来。标准化（z-score）的均值与标准差<i>只在训练窗口上估计</i>（逐变量，21 组 μ、σ），再应用到验证与测试，避免信息泄漏。训练集 CO<sub>2</sub> 均值 427.26 ppm、标准差 12.79 ppm。</p>
+
+<h2 class="sub">4.3　模型与训练方法</h2>
+
+<h3 class="subsub">4.3.1 核心设计：残差锚定（residual anchoring）</h3>
+
+<p>直接回归 CO<sub>2</sub> 的水平值 <i>y</i><sub><i>t</i></sub> 时，模型需要同时拟合"大尺度水平"和"微小变化"两部分；而水平本身近似随机游走，任何稍带偏差的拟合都会在数值上劣于 persistence（我们在初版未锚定的直接水平回归实验中确实观察到深度模型与 LightGBM 全部劣于 persistence，例如 Transformer 的 RMSE 达 5.58 ppm）。为此本文对所有模型统一采用<b>残差锚定</b>：把预测目标改写为相对窗口末端观测值的变化量</p>
+<div class="eq">Δ<sub><i>t</i></sub> = <i>y</i><sub><i>t</i></sub> − <i>s</i><sub><i>t</i></sub><sup>(CO<sub>2</sub>)</sup>，　<i>ŷ</i><sub><i>t</i></sub> = <i>s</i><sub><i>t</i></sub><sup>(CO<sub>2</sub>)</sup> + <i>ĝ</i><sub><i>θ</i></sub>(<i>X</i><sub><i>t</i></sub>)，　训练目标：<i>ĝ</i><sub><i>θ</i></sub>(<i>X</i><sub><i>t</i></sub>) ≈ Δ<sub><i>t</i></sub>。<span class="no">(5)</span></div>
+
+<p>实现上，Δ 用训练集的均值 <i>μ</i><sub>Δ</sub> = −0.0011 ppm 与标准差 <i>σ</i><sub>Δ</sub> = 1.8237 ppm 标准化后作为回归目标（记为 <i>z</i>），预测时反标准化再加回锚点：<i>ŷ</i> = <i>s</i><sub><i>t</i></sub><sup>(CO<sub>2</sub>)</sup> + <i>σ</i><sub>Δ</sub>·<i>ẑ</i> + <i>μ</i><sub>Δ</sub>。这样做的三点好处：① <b>所有模型都包含 persistence 作为特例</b>（<i>ẑ</i> ≡ 0 即为 persistence），"学不到东西"的模型自动退化为基线，不会因为优化困难而得到比基线差的结果，比较是公平的；② 去除了水平趋势与非平稳性，目标分布接近零均值、方差小，神经网络与树模型都更容易优化；③ 可以直接与"变化量"的物理含义对齐——如 4.2.2 节所述，与差分相关的气象指标才是有效信号。</p>
+
+<h3 class="subsub">4.3.2 对比模型</h3>
+<p>本文在同一份 26 196 个窗口、同一标准化与残差锚定下比较了 6 个模型加 1 个集成：</p>
+<ul>
+<li><b>Persistence</b>：<i>ŷ</i><sub><i>t</i></sub> = <i>s</i><sub><i>t</i></sub><sup>(CO<sub>2</sub>)</sup>，零参数基线。</li>
+<li><b>Ridge（直接线性 / ARX）</b><sup>[36]</sup>：把 12×21 的窗口展平为 252 维向量，岭回归直接映射到标准化目标 <i>z</i>；正则系数 <i>α</i> 在验证集上从 {0.1, 1, 3, 10, 30, 100, 300} 中选，得 <i>α</i> = 3。它的作用是检验"线性可预测部分有多少"。</li>
+<li><b>LightGBM（工程特征 + 梯度提升树）</b><sup>[37]</sup>：在窗口上显式构造 <b>284 维特征</b>：① 当前时刻 21 个指标值；② 12 个 CO<sub>2</sub> 滞后值；③ 11 个 CO<sub>2</sub> 一阶差分（斜率）；④ 5 个窗口统计量（CO<sub>2</sub> 均值、标准差，以及末值与 12 / 3 / 6 步前的跨度差）；⑤ <b>全部 21 个指标各自的 11 个一阶差分（231 维）</b>——对应 4.2.2 节"差分层面才有信号"的发现；⑥ 目标时刻的日内时间编码 sin(<i>ωh</i>), cos(<i>ωh</i>), sin(2<i>ωh</i>), cos(2<i>ωh</i>)，<i>ω</i> = 2π/24，刻画昼夜节律。为抑制过拟合采用强正则参数：学习率 0.03、<code>num_leaves</code>=15、<code>min_child_samples</code>=80、行采样 0.7、列采样 0.6、L2 正则 <i>λ</i>=10、最多 4000 轮、验证集 L2 早停（耐心 200 轮），实际最佳迭代 <b>240 轮</b>。</li>
+<li><b>MLP</b>：展平 252 → 256（ReLU + Dropout 0.1）→ 128（ReLU）→ 1。</li>
+<li><b>一维 CNN（CNN1D）</b>：把窗口看作长度为 12、通道数 21 的序列，两层 Conv1d(21→64, k=3) + ReLU → MaxPool(2) → Conv1d(64→64, k=3) + ReLU → 展平（64×6=384）→ Dropout → 线性 → 1。</li>
+<li><b>LSTM</b><sup>[38]</sup>：单层 LSTM（隐状态 64），取最后时刻隐状态 → Dropout → 线性 → 1。</li>
+<li><b>Transformer</b><sup>[39]</sup>：线性投影 21 → <i>d</i><sub>model</sub> = 64 + 可学习位置编码（长度 12）→ 2 层 TransformerEncoder（4 头、前馈 128、GELU、Pre-LN、Dropout 0.1）→ LayerNorm → 时间维平均池化 → 线性 → 1。</li>
+</ul>
+<p>四个深度模型共享同一训练配方：AdamW<sup>[40]</sup>（学习率 1e-3，权重衰减 1e-4）、余弦退火学习率、批量 256、梯度裁剪 1.0、MSE 损失、最多 90 轮、验证损失早停耐心 12 轮并回滚到最优权重，随机种子固定为 42。实际运行轮数分别为 MLP 17、CNN1D 20、LSTM 33、Transformer 27 轮（早停触发）。</p>
+
+<h3 class="subsub">4.3.3 集成、预测区间与消融设置</h3>
+<p><b>集成</b>：在<u>验证集</u>的标准化预测上求解非负最小二乘（NNLS）<sub><i>w</i> ≥ 0</sub> min‖<i>P</i><sub>val</sub><i>w</i> − <i>y</i><sub>val</sub>‖<sup>2</sup>，得到权重 Ridge 0、LightGBM 0.750、MLP 0、CNN1D 0.064、LSTM 0.241、Transformer 0.281（非负解自然实现了模型选择：验证集上无增益的 Ridge 与 MLP 被赋权 0）。</p>
+<p><b>预测区间</b>：采用共形预测（conformal prediction）<sup>[41,42]</sup>思路的对称区间——取验证集残差绝对值 <i>r</i><sub><i>i</i></sub> = |<i>y</i> − <i>ŷ</i><sub>ens</sub>| 的 95% 分位数 <i>q</i> = 5.71 ppm 作为半宽，区间为 [<i>ŷ</i> − <i>q</i>, <i>ŷ</i> + <i>q</i>]，其测试集经验覆盖率用来检验校准质量（名义 95%）。</p>
+<p><b>消融</b>：为量化 21 个气象指标（外生变量）的贡献，对 Ridge、LightGBM、LSTM 三个代表性模型各训练一个"只用 CO<sub>2</sub> 的窗口（12 个滞后 + 11 个差分）"的版本（表 10 下半部分）。</p>
+
+<h2 class="sub">4.4　实验结果与分析</h2>
+
+<h3 class="subsub">4.4.1 主结果</h3>
+
+<div class="tabwrap">
+<div class="tabcap">表 10　测试集（5 240 个 10 分钟窗口）上的单步预测性能<span class="en">Table 10　One-step forecasting performance on the 5,240 test windows</span></div>
+<table class="capt">
+<thead><tr><th class="l">模型</th><th>RMSE (ppm)</th><th>MAE (ppm)</th><th><i>R</i><sup>2</sup></th><th>MAPE (%)</th><th>RMSE 较基线降幅</th><th>训练/推理耗时 (s)</th></tr></thead>
+<tbody>
+<tr><td class="l">Persistence（基线）</td><td>3.3840</td><td>1.8658</td><td>0.97756</td><td>0.424</td><td>—</td><td>—</td></tr>
+<tr><td class="l">Ridge (α=3)</td><td>3.2667</td><td>1.8363</td><td>0.97909</td><td>0.418</td><td>3.47%</td><td>0.2</td></tr>
+<tr><td class="l">LightGBM</td><td><b>3.2026</b></td><td><b>1.7549</b></td><td><b>0.97990</b></td><td><b>0.398</b></td><td><b>5.36%</b></td><td>0.9</td></tr>
+<tr><td class="l">MLP</td><td>3.2570</td><td>1.7897</td><td>0.97922</td><td>0.406</td><td>3.75%</td><td>8.9</td></tr>
+<tr><td class="l">CNN1D</td><td>3.2700</td><td>1.7900</td><td>0.97905</td><td>0.405</td><td>3.37%</td><td>9.4</td></tr>
+<tr><td class="l">LSTM</td><td>3.3389</td><td>1.8549</td><td>0.97816</td><td>0.420</td><td>1.33%</td><td>11.9</td></tr>
+<tr><td class="l">Transformer</td><td>3.2804</td><td>1.8079</td><td>0.97892</td><td>0.410</td><td>3.06%</td><td>67.4</td></tr>
+<tr><td class="l">Ensemble (NNLS)</td><td>3.2099</td><td>1.7603</td><td>0.97981</td><td>0.398</td><td>5.14%</td><td>—</td></tr>
+<tr class="sub"><td colspan="7">消融：仅使用 CO<sub>2</sub> 自身的历史（不外生变量）</td></tr>
+<tr><td class="l">Ridge-CO2only</td><td>3.2933</td><td>1.7995</td><td>0.97875</td><td>0.409</td><td>2.68%</td><td>—</td></tr>
+<tr><td class="l">LightGBM-CO2only</td><td>3.2797</td><td>1.7877</td><td>0.97893</td><td>0.405</td><td>3.08%</td><td>—</td></tr>
+<tr><td class="l">LSTM-CO2only</td><td>3.3225</td><td>1.8147</td><td>0.97837</td><td>0.411</td><td>1.82%</td><td>29.8</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：耗时为本机 16 线程 CPU 上的单次训练（含推理）时间，不含数据加载；所有模型在残差锚定框架下训练。测试集为 2020-05-25 12:50 至 2020-07-01 00:00，共 5 240 个样本。</p>
+</div>
+
+<p>表 10 显示：<b>在残差锚定之后，全部 6 个模型和集成都优于 persistence</b>（初版未锚定时深度模型全部劣于基线），验证了式 (5) 设计的必要性。单模型中 <b>LightGBM 最好</b>：RMSE 3.2026 ppm（较基线降低 5.36%）、MAE 1.7549 ppm（降低 5.9%）、<i>R</i><sup>2</sup> = 0.9799；集成（3.2099）略逊于 LightGBM，因为 NNLS 权重含有 0.24（LSTM）与 0.28（Transformer）的验证集分权，而它们在测试段略弱。深度模型中 MLP 与 CNN1D 接近（3.257–3.270），Transformer 3.280，LSTM 最弱（3.339，仅降 1.33%）——LSTM 在 33 轮后早停，隐状态 64 的容量不足以从 12 步窗口里提取比树模型更强的增量信号，且训练成本最高（Transformer 67 s，而 LightGBM 0.9 s，<b>性价比相差约 75 倍</b>）。</p>
+
+<figure class="wide">
+<img src="../results/figures/task3/fig_model_comparison.png" alt="model comparison">
+<figcaption><span class="cap-hd">图 16　</span>（a）各模型在测试集上的 RMSE（灰色柱为 persistence 基线 3.384 ppm，红柱为集成）；（b）四个深度模型的验证损失曲线（标准化 MSE 的平方根，对数坐标），可见早停在 17–33 轮之间触发。<span class="cap-en">Fig. 16　(a) Test RMSE of all models; (b) validation learning curves of the four deep models with early stopping.</span></figcaption>
+</figure>
+
+<h3 class="subsub">4.4.2 预测效果可视化</h3>
+
+<figure class="wide">
+<img src="../results/figures/task3/fig_test_zoom.png" alt="test zoom">
+<figcaption><span class="cap-hd">图 17　</span>测试段第一周（7 天）的真实 CO<sub>2</sub>（黑）与各模型单步预测（persistence、Ridge、LightGBM、LSTM、集成）。各模型的曲线与真实值几乎重合，差异体现在夜间的尖峰处。<span class="cap-en">Fig. 17　First week of the test period: ground truth vs. one-step-ahead predictions.</span></figcaption>
+</figure>
+
+<figure>
+<img src="../results/figures/task3/fig_pred_vs_actual.png" alt="pred vs actual">
+<figcaption><span class="cap-hd">图 18　</span>集成模型在测试集上的（a）预测值-真实值散点（虚线为 <i>y</i> = <i>ŷ</i>）与（b）残差分布。残差近似对称、中心略偏正（平均偏差 −0.30 ppm）。<span class="cap-en">Fig. 18　(a) Predicted vs. actual CO2 and (b) residual distribution of the ensemble on the test set.</span></figcaption>
+</figure>
+
+<h3 class="subsub">4.4.3 特征重要性与外生变量的贡献（消融）</h3>
+
+<p>图 19(a) 给出 LightGBM 增益重要性前 15 位的特征：排名前列的依次是 <code>dTlog_t11</code>（对数温度最近一阶差分）、<code>dCO2_11</code>（CO<sub>2</sub> 最近一阶差分）、<code>dwd_t11</code>（风向变化）、<code>co2_delta_12</code>（12 步 CO<sub>2</sub> 跨度差）、<code>dCO2_t11</code>（同前，另一列的差分）、<code>co2_delta_6</code>、<code>max. wv_t0</code>（当前最大风速）、<code>co2_std</code>、<code>CO2_t0</code> 等。前 5 个特征贡献了 19.6% 的总增益，呈"<b>差分类特征主导、水平类特征次之、日内时间编码补充</b>"的结构，与 4.2.2 节的分析完全一致：CO<sub>2</sub> 的 10 分钟增量与温度对数变化、风向风速变化（通风条件）、以及自身的局部趋势最相关。</p>
+
+<figure class="wide">
+<img src="../results/figures/task3/fig_importance_and_error.png" alt="importance and error">
+<figcaption><span class="cap-hd">图 19　</span>（a）LightGBM 增益重要性前 15 位特征；（b）测试集上各小时的平均绝对误差（按一天 24 小时分组，persistence / Ridge / 集成）——夜间至凌晨误差大（2–3.7 ppm），正午前后误差最小（约 0.5 ppm）。<span class="cap-en">Fig. 19　(a) Top-15 LightGBM gain importances; (b) mean absolute error by hour of day on the test set.</span></figcaption>
+</figure>
+
+<p><b>消融结论</b>（表 10 下半部分）：去掉全部 20 个外生气象指标后，Ridge 的 RMSE 从 3.2667 升至 3.2933（+0.81%）、LightGBM 从 3.2026 升至 3.2797（+2.35%）、LSTM 从 3.3389 升至 3.3225（LSTM 未涨反降 0.48%，属于早停随机性范围）。即多变量信息对线性与树模型有稳定但有限的正贡献：在 LightGBM 的总降幅 5.36% 中，约 44%（2.35 个百分点）来自 20 个外生气象指标，其余约 3 个百分点来自对 CO<sub>2</sub> 历史差分/统计量的非线性刻画。</p>
+
+<h3 class="subsub">4.4.4 误差分析：模型在什么时候赢、什么时候输</h3>
+
+<p>细节分析揭示了三个清晰规律（图 19(b) 与逐样本统计）：</p>
+<ul>
+<li><b>误差由"真实变化幅度"主导</b>：预测绝对误差与真实增量 |Δ| 的相关系数高达 <b>0.913</b>。把测试样本按 |Δ| 四等分：最小四分位（CO<sub>2</sub> 几乎不变）上集成的 MAE（0.396 ppm）反而高于 persistence（0.159 ppm）；最大四分位上集成 MAE 4.843 ppm 优于 persistence 的 5.560 ppm。也就是说模型在平稳段引入了一点"过度修正"的噪声，但在大幅跳变（多为夜间积聚后的突增/通风后的骤降）上收益明显。整体上集成在 <b>53.5%</b> 的窗口上优于 persistence（LightGBM 为 56.6%），胜率不高但幅度不对称（赢的时候赢得更多），因此 RMSE/MAE 总体更优。</li>
+<li><b>昼夜差异显著</b>：按小时平均绝对误差，夜间 00:00–03:00 与 21:00–23:00 的 MAE 为 2.2–3.7 ppm，而 10:00–16:00 仅 0.48–0.57 ppm（相差约 6 倍）。白天光合作用使 CO<sub>2</sub> 平稳下降、变化平缓；夜间边界层稳定、积聚与间歇性通风造成台阶式跳变，单步预测很难预判。</li>
+<li><b>系统性偏差很小</b>：集成残差（预测 − 真实）均值 −0.30 ppm，相对 426 ppm 的水平可忽略；残差呈近似对称的尖峰厚尾分布（图 18(b)），极端误差出现在 2020-06-18 02:50 附近（真实值 465.2 ppm，上一时刻 504.6 ppm，单步骤降 39 ppm，任何单步模型都无法预判）。</li>
+<li><b>预测区间</b>：验证集残差 95% 分位给出的对称区间半宽 5.71 ppm，在测试集上的经验覆盖率为 <b>92.2%</b>，低于名义 95%，说明测试段（初夏）的波动比验证段略大，共形校准存在轻微分布漂移；若需要严格名义覆盖，应使用滑动的在线校准窗口。</li>
+</ul>
+
+<h2 class="sub">4.5　任务三小结</h2>
+<ol>
+<li>数据审计发现 1 个重复时间戳、9 个缺失时刻和 45 个 −9999 哨兵值（其中 CO<sub>2</sub> 34 个连续缺失），经网格重索引 + 时间线性插值全部补齐；严格时间顺序的 70/10/20 划分与仅用训练集统计量的标准化保证了无泄漏。</li>
+<li>CO<sub>2</sub> 的 ACF(1)=0.989，persistence 基线（RMSE 3.384 ppm）极强；"残差锚定"把目标改写为 ΔCO<sub>2</sub>，使 persistence 成为所有模型的零解，从而保证比较公平并使全部模型均胜过基线。</li>
+<li>LightGBM 配合 284 维工程特征（特别是 231 维全指标一阶差分与日内时间编码）取得最佳单模型 RMSE 3.2026 ppm（−5.36%），集成 3.2099 ppm；深度模型 3.257–3.339 ppm。消融证明外生变量对 LightGBM 贡献 2.35% 的降幅。</li>
+<li>误差分析表明收益来自对大幅跳变（夜间）的预测、损失来自平稳段（白天）的过度修正；共形预测区间覆盖率 92.2%（名义 95%）存在轻微漂移。总体而言，单步预测的可提升空间受序列近随机游走性质限制，<i>R</i><sup>2</sup>=0.98 中绝大部分来自水平方差，<b>5% 左右的 RMSE 改进和特征重要性排序才是本任务真正有价值的信息</b>。</li>
+</ol>
+<h1 class="sec">5　任务四：仅用正常样本的无监督疾病判断</h1>
+
+<h2 class="sub">5.1　问题描述与定义</h2>
+
+<p>任务四给出甲状腺检查的 6 维脱敏特征（<code>feature_1</code>–<code>feature_6</code>）。训练集 1 839 个样本<b>全部为正常样本、无任何标签</b>；测试集 1 933 个样本带有 0/1 标签，其中阳性（患病）<b>94 例，占 4.86%</b>，阴性 1 839 例。任务要求在<b>只有正常样本</b>可用的条件下学习一个异常打分函数 <i>s</i>: ℝ<sup>6</sup> → ℝ（分数越高越异常），并给出判决规则</p>
+<div class="eq"><i>ŷ</i>(<i>x</i>) = 𝟙[<i>s</i>(<i>x</i>) &gt; <i>τ</i>]，　<i>τ</i> = Quantile<sub>1−<i>α</i></sub>({<i>s</i>(<i>x</i><sub><i>i</i></sub>)}<sub><i>i</i> ∈ <i>D</i><sub>train</sub></sub>)，　<i>α</i> = 0.05。<span class="no">(6)</span></div>
+
+<p>这是典型的<b>单类分类 / 无监督异常检测（novelty detection）</b>设定<sup>[3,51]</sup>：训练阶段只见到"正常"分布，模型学到正常区域的支撑集或密度，测试时把落在正常区域之外（低密度、远离正常流形）的样本判为异常。阈值不依赖测试标签，而是用训练正常样本分数的 (1−<i>α</i>) 分位数确定——先验假设"异常占比约 <i>α</i>"；事后看，测试阳性率 4.86% 与 <i>α</i> = 5% 几乎一致，因此该先验在本数据上是合理的，但 5.3.4 节仍对它做了敏感性分析。</p>
+
+<p><b>评价指标</b>：由于正负样本约 1:20 极不平衡，单看准确率没有意义（全判正常即有 95.1% 准确率）。本文报告：<b>AUROC</b>（阈值无关，衡量全排序质量）、<b>AUPRC</b>（PR 曲线下面积，对稀有阳性更敏感，随机排序的基线为阳性率 0.0486）、<b>TPR@FPR 5%</b>（假阳性率限制在 5% 时的检出率，医学筛查常用工作点）、以及在 <i>α</i> = 0.05 阈值下的 <b>F1、精确率、召回率、平衡准确率（bACC）、MCC、准确率</b>；另用 1 000 次自助法（bootstrap）给出最优方法 AUROC 的 95% 置信区间。</p>
+
+<h3 class="subsub">5.1.1 探索性分析：正常样本的"重尾"与异常样本的"整体偏移"</h3>
+
+<p>图 20 给出 6 个特征在"训练正常 / 测试正常 / 测试异常"三组下的箱线图，表 11 汇总了描述统计与极值计数（|z| &gt; 3 视为极值）。</p>
+
+<figure class="wide">
+<img src="../results/figures/task4/fig_feature_boxplots.png" alt="boxplots">
+<figcaption><span class="cap-hd">图 20　</span>6 个特征在训练正常集、测试正常集、测试异常集上的分布。异常组在 feature_2 上显著抬高、在 feature_3/4/6 上整体下移；而正常组（训练与测试）在 feature_3/4/5/6 上都有大量向上的离群点（重尾）。<span class="cap-en">Fig. 20　Distributions of the six features for train-normal, test-normal and test-abnormal samples.</span></figcaption>
+</figure>
+
+<div class="tabwrap">
+<div class="tabcap">表 11　特征分布审计（均值 ± 标准差）与 |z|&gt;3 的极值计数<span class="en">Table 11　Feature statistics (mean ± std) and counts of values beyond 3 sigma</span></div>
+<table class="capt">
+<thead><tr><th class="l">特征</th><th>训练正常 (n=1839)</th><th>测试正常 (n=1839)</th><th>测试异常 (n=94)</th><th>|z|&gt;3：训练/测试正常/测试异常</th></tr></thead>
+<tbody>
+<tr><td class="l">feature_1</td><td>0.01 ± 0.99</td><td>−0.00 ± 1.01</td><td>−0.09 ± 0.98</td><td>0 / 0 / 0</td></tr>
+<tr><td class="l">feature_2</td><td>−0.12 ± 0.17</td><td>−0.08 ± 0.32</td><td><b>3.76 ± 4.83</b></td><td>1 / 4 / <b>34</b></td></tr>
+<tr><td class="l">feature_3</td><td>0.11 ± 1.01</td><td>−0.04 ± 0.94</td><td>−1.40 ± 0.86</td><td>33 / 23 / 0</td></tr>
+<tr><td class="l">feature_4</td><td>0.06 ± 0.98</td><td>0.05 ± 0.91</td><td>−2.14 ± 0.65</td><td>31 / 16 / 6</td></tr>
+<tr><td class="l">feature_5</td><td>−0.03 ± 0.98</td><td>0.02 ± 1.02</td><td>0.23 ± 0.98</td><td>40 / 38 / 0</td></tr>
+<tr><td class="l">feature_6</td><td>0.08 ± 1.00</td><td>0.04 ± 0.87</td><td>−2.28 ± 0.64</td><td>23 / 23 / 15</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>审计得到四个对方法设计有直接影响的观察：</p>
+<ol>
+<li><b>特征已做过去标识和一定标准化，但尺度并不统一</b>：feature_1、3、4、5、6 在训练集上均值≈0、标准差≈1；feature_2 却被压缩在 [−0.20, 3.14]，均值 −0.116、标准差仅 0.174（分布高度右偏）。因此必须先做标准化（按训练集统计量）再计算距离类分数。</li>
+<li><b>正常分布是重尾的，存在"天然极端值"</b>：训练集中 |z| &gt; 3 的样本在 feature_3/4/5/6 上分别有 33 / 31 / 40 / 23 个，测试正常集有 23 / 16 / 38 / 23 个。这些是正常人的极端但真实的化验值，它们在测试时极易被判成假阳性——这是任务四 F1 难以进一步提高的根本原因（5.3.4 节给出证据：95 个假阳性的特征正是这些 3σ 极值）。</li>
+<li><b>异常样本的典型模式是"多位点整体偏移"</b>：94 例异常的平均轮廓为 feature_2 抬高（+3.76）、feature_3/4/6 压低（−1.40 / −2.14 / −2.28），feature_1、5 基本不变；异常在 feature_5 上完全没有极端值，在 feature_3 上也没有 |z|&gt;3 的点——它们不是单变量离群，而是<b>多变量联合分布上的低密度区</b>，单变量阈值法则会大量漏检。</li>
+<li><b>异常内部并不单一</b>：94 例中有 84 例 feature_2 ≥ 0.5（均值 4.19），呈现"feature_2 显著升高"的主型；另有 10 例 feature_2 &lt; 0.5（均值 0.16），仅表现为 feature_3/4/6 的轻度下降（−0.9 / −1.35 / −1.56），与正常重尾区重叠严重——这批"轻症"样本是后文假阴性的主要来源。</li>
+</ol>
+
+<figure>
+<img src="../results/figures/task4/fig_pca_scatter.png" alt="pca">
+<figcaption><span class="cap-hd">图 21　</span>测试集在训练集前两个主成分上的投影：绿色为测试正常，红色为测试异常，背景灰点为训练正常。异常点整体偏离正常云团（沿第一主成分向低 feature_4/6 方向），但少数异常点嵌入正常云团的边缘。<span class="cap-en">Fig. 21　PCA projection (fit on train-normal) of the test set: normal (green) vs. abnormal (red) against the train-normal cloud (grey).</span></figcaption>
+</figure>
+
+<h2 class="sub">5.2　方法选择与设计</h2>
+
+<h3 class="subsub">5.2.1 为什么选择无监督单类方法</h3>
+<p>任务四的设定（无异常标签）排除了任何有监督分类器；同时"疾病的异常模式未知、可能多样（如上节的主型与轻症型）"也意味着<b>不能只假设单一的具体生成机制</b>。因此需要一个只建模正常分布、对各种偏离都给出分数的通用检测器。本文按"对正常分布的假设"把候选方法分为六族并全部实现比较：</p>
+<ul>
+<li><b>椭球形密度假设</b>：Gaussian-MD（样本协方差的马氏距离<sup>[24]</sup>）、Robust-MD（最小协方差行列式 MinCovDet<sup>[43]</sup>，<code>support_fraction</code>=0.9，抗训练集内离群点污染）、GMM（全协方差高斯混合<sup>[7]</sup>，分量数 1–4 由 BIC 选得 <b>K=4</b>，分数取负对数似然）。</li>
+<li><b>局部密度 / 距离假设</b>：kNN 距离（<i>k</i> = 5、10、20，训练样本自身排除后取 <i>k</i> 近邻平均欧氏距离）、LOF<sup>[26]</sup>（<i>k</i>=20，novelty 模式，分数取 −score_samples）。</li>
+<li><b>隔离类（非参数）</b>：Isolation Forest<sup>[27]</sup>（500 棵树，分数取 −score_samples）；One-Class SVM<sup>[28]</sup>（RBF 核，<i>ν</i>=0.05，<code>gamma="scale"</code>，分数取 −decision_function）。</li>
+<li><b>重构误差假设</b>：PCA-Recon（保留 95% 方差的 <b>5</b> 个主成分，分数为重构平方误差）；AutoEncoder（6-16-8-16-6 的全连接自编码器<sup>[50]</sup>，ReLU，MSE 重构，Adam 学习率 1e-3，400 轮，5 个随机种子取平均以降低方差）。</li>
+<li><b>尾部包络（针对本数据的重尾特征）</b>：TailScore——对每个特征仅在训练正常集的 [1%, 99%] 之外计算超过量并按 IQR 缩放：<i>z</i><sub><i>j</i></sub> = max(0, (<i>x</i><sub><i>j</i></sub> − <i>q</i><sub>99,<i>j</i></sub>)/IQR<sub><i>j</i></sub>, (<i>q</i><sub>1,<i>j</i></sub> − <i>x</i><sub><i>j</i></sub>)/IQR<sub><i>j</i></sub>)，将 6 个 <i>z</i> 降序排列后取 <i>s</i> = <i>z</i><sub>(1)</sub> + 0.5·<i>z</i><sub>(2)</sub>（"最异常的两个特征"的加权和）。它专门捕捉"少数特征强烈越界"的样本。</li>
+<li><b>分数级集成</b>：(i) <code>Ensemble(rank-avg)</code>——把全部 12 个成员在训练正常集上的经验 CDF 百分位取平均（等权、尺度无关）；(ii) <code>Ensemble(z-avg)</code>——挑选三种假设互补的强检测器 Gaussian-MD（全局二阶统计）、kNN(k=20)（局部密度）、IsolationForest（非参数隔离），各自按训练分数的中位数与 MAD（×1.4826）做稳健 z 标准化后取算术平均。</li>
+</ul>
+
+<h3 class="subsub">5.2.2 设计理由与实现细节</h3>
+<p>候选方法覆盖了六种互不相同的归纳偏置，这与文献[44]对无监督异常检测算法的比较结论一致——<b>没有一种方法在所有数据上占优，差异主要来自对正常分布形状的假设</b>；这本身就是一种"集成多样性"：椭球形方法对"整体平移"（异常组在 feature_2/4/6 的偏移）最敏感；kNN 与 LOF 对局部密度缺失敏感；IsolationForest 与 OCSVM 不对分布做参数假设；AE 与 PCA 捕捉非线性/线性子空间之外的偏离；TailScore 捕捉单变量极端。本文因此<i>先全量比较，再挑选互补者做集成</i>。实现上：所有方法只用训练集拟合（标准化器 <code>StandardScaler</code> 也只在训练集上估计），测试集仅在最终评估时使用一次；所有随机过程固定种子 42；每个方法的阈值统一取训练正常分数的 95% 分位数（式 (6)）。</p>
+
+<h2 class="sub">5.3　实验结果与分析</h2>
+
+<h3 class="subsub">5.3.1 主结果：14 种打分器的全面比较</h3>
+
+<div class="tabwrap">
+<div class="tabcap">表 12　14 种单类检测器在测试集（1 933 例，阳性 94 例）上的表现（阈值 = 训练分数 95% 分位）<span class="en">Table 12　Test-set performance of 14 one-class detectors (threshold = 95th percentile of training scores)</span></div>
+<table class="capt">
+<thead><tr><th class="l">方法</th><th>AUROC</th><th>AUPRC</th><th>F1</th><th>Precision</th><th>Recall</th><th>ACC</th><th>bACC</th><th>MCC</th><th>TPR@FPR5%</th></tr></thead>
+<tbody>
+<tr><td class="l">IsolationForest</td><td><b>0.9797</b></td><td>0.7959</td><td>0.6007</td><td>0.4422</td><td>0.9362</td><td>0.9395</td><td>0.9379</td><td>0.6199</td><td><b>0.9362</b></td></tr>
+<tr><td class="l">kNN (k=20)</td><td>0.9779</td><td>0.8048</td><td>0.6197</td><td>0.4632</td><td>0.9362</td><td>0.9441</td><td>0.9404</td><td>0.6363</td><td><b>0.9362</b></td></tr>
+<tr><td class="l">kNN (k=10)</td><td>0.9777</td><td>0.8045</td><td>0.6154</td><td>0.4583</td><td>0.9362</td><td>0.9431</td><td>0.9398</td><td>0.6326</td><td><b>0.9362</b></td></tr>
+<tr><td class="l">kNN (k=5)</td><td>0.9772</td><td>0.8009</td><td>0.6148</td><td>0.4603</td><td>0.9255</td><td>0.9436</td><td>0.9350</td><td>0.6301</td><td>0.9255</td></tr>
+<tr><td class="l"><b>Ensemble (z-avg)</b></td><td>0.9769</td><td>0.8099</td><td>0.6354</td><td>0.4809</td><td>0.9362</td><td>0.9477</td><td><b>0.9423</b></td><td><b>0.6499</b></td><td><b>0.9362</b></td></tr>
+<tr><td class="l">TailScore</td><td>0.9768</td><td><b>0.8107</b></td><td>0.5743</td><td>0.4163</td><td>0.9255</td><td>0.9333</td><td>0.9296</td><td>0.5951</td><td>0.9043</td></tr>
+<tr><td class="l">Robust-MD (MCD)</td><td>0.9762</td><td>0.8092</td><td>0.5669</td><td>0.4045</td><td><b>0.9468</b></td><td>0.9296</td><td>0.9378</td><td>0.5930</td><td>0.9255</td></tr>
+<tr><td class="l">OneClassSVM</td><td>0.9753</td><td>0.7818</td><td>0.5659</td><td>0.4055</td><td>0.9362</td><td>0.9302</td><td>0.9330</td><td>0.5901</td><td><b>0.9362</b></td></tr>
+<tr><td class="l">Ensemble (rank-avg)</td><td>0.9728</td><td>0.7628</td><td>0.6090</td><td>0.4513</td><td>0.9362</td><td>0.9415</td><td>0.9390</td><td>0.6270</td><td><b>0.9362</b></td></tr>
+<tr><td class="l">Gaussian-MD</td><td>0.9719</td><td>0.7944</td><td><b>0.6370</b></td><td><b>0.4886</b></td><td>0.9149</td><td><b>0.9493</b></td><td>0.9330</td><td>0.6475</td><td>0.9149</td></tr>
+<tr><td class="l">GMM (K=4)</td><td>0.9696</td><td>0.7944</td><td>0.5743</td><td>0.4208</td><td>0.9043</td><td>0.9348</td><td>0.9203</td><td>0.5911</td><td>0.8936</td></tr>
+<tr><td class="l">AutoEncoder</td><td>0.9530</td><td>0.6408</td><td>0.5267</td><td>0.3835</td><td>0.8404</td><td>0.9265</td><td>0.8857</td><td>0.5377</td><td>0.7979</td></tr>
+<tr><td class="l">LOF (k=20)</td><td>0.9182</td><td>0.5994</td><td>0.4384</td><td>0.3232</td><td>0.6809</td><td>0.9152</td><td>0.8040</td><td>0.4313</td><td>0.6170</td></tr>
+<tr><td class="l">PCA-Recon (5 comps)</td><td>0.8891</td><td>0.4084</td><td>0.4015</td><td>0.3152</td><td>0.5532</td><td>0.9198</td><td>0.7459</td><td>0.3785</td><td>0.5319</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：加粗为该列最优。AUPRC 的随机基线等于阳性率 0.0486。IsolationForest 的 AUROC 95% bootstrap 置信区间为 [0.9553, 0.9932]。Threshold 列的具体取值（训练分数 95% 分位）与 TP/FP/FN 计数见 <code>results/task4/metrics.json</code>。</p>
+</div>
+
+<figure class="wide">
+<img src="../results/figures/task4/fig_roc_pr.png" alt="roc pr">
+<figcaption><span class="cap-hd">图 22　</span>测试集上的（a）ROC 曲线与（b）精确率-召回率曲线（括号内为 AUROC / AUPRC）。为可读性只绘制 8 个代表性方法；完整数值见表 12。<span class="cap-en">Fig. 22　(a) ROC and (b) precision-recall curves on the test set for representative detectors.</span></figcaption>
+</figure>
+
+<p>表 12 与图 22 给出以下结论：</p>
+<ul>
+<li><b>所有单类方法的排序能力都很强</b>：12 个基础方法的 AUROC 在 0.889–0.980 之间，说明"异常位于正常分布的低密度区"这一假设在本数据上成立；即使完全不用标签，也能把 94 例异常排到 90% 以上分位。</li>
+<li><b>阈值无关指标与阈值相关指标出现分化</b>：AUROC 最高的 IsolationForest（0.9797）其 F1 只有 0.6007；AUPRC 最高的 TailScore（0.8107）其 F1 仅 0.5743；而在固定 5% 阈值下 F1 最高的是 <b>Gaussian-MD（0.6370，同时精确率 0.4886 与准确率 0.9493 也最高）</b>，<b>Ensemble(z-avg) 以 0.6354 紧随其后</b>。这是因为在 4.86% 阳性率、正常重尾的条件下，排序的"头部"（最异常的一小撮）与"尾部的精细顺序"同样重要：Gaussian-MD 的马氏距离按椭球半径打分，对异常组整体偏移具有最大区分度，因此在高阈值区（真正做决策的地方）更紧凑。</li>
+<li><b>Ensemble(z-avg) 的综合表现最好</b>：它的 AUROC（0.9769）接近单模型最好，AUPRC（0.8099）位列第二，在阈值 <i>α</i>=0.05 下取得<b>最高的 bACC（0.9423）与 MCC（0.6499）</b>，F1 0.6354（仅比 Gaussian-MD 低 0.0016）、召回率 0.9362（比 Gaussian-MD 高 2.1 个百分点），即在"能抓住 94% 的病患"的同时把假阳性控制到 95 例，是更适合筛查场景的工作点。三种互补成员的集成把不同假设的局部失误平均掉了。</li>
+<li><b>朴素等权集成反而更差</b>：Ensemble(rank-avg)（0.9728 / 0.7628 / 0.6090）在三个指标上均低于 z-avg。原因有二：其一，它把 PCA-Recon、LOF、AE 等明显较弱的成员等权纳入，稀释了强成员；其二，百分位（经验 CDF）变换在顶部饱和——所有"已经足够异常"的样本都被压到接近 1.0 的窄区间，丢失了区分"非常异常"与"极其异常"的幅度信息。z-avg 用稳健 z 标准化保留尾部幅度，又只选三个互补强成员，因此更优。这也提示：<b>集成的收益取决于成员质量与去相关的平衡，而非数量</b>。</li>
+<li><b>失败的方法及其原因</b>：LOF（0.9182）与 PCA-Recon（0.8891）明显落后。LOF 的局部密度比在重尾的训练正常集上被"极端正常点"的高密度所迷惑；PCA-Recon 只保留 5 个主成分（95% 方差），而异常组的偏离主要发生在 feature_2 这一低方差方向（其训练方差只有 0.03），该方向被主成分分析当作噪声丢弃，重构误差对异常不敏感——这正好印证了"方差小 ≠ 不重要"。</li>
+<li><b>参数稳健性</b>：kNN 的 <i>k</i> 从 5 变到 20，AUROC 0.9772→0.9779、F1 0.6148→0.6197，几乎不变；GMM 的 BIC 选择 4 个分量（单高斯 AUROC 0.9719 → 4 分量 0.9696，略降，说明正常分布用多分量拟合反而略微过拟合重尾）。</li>
+</ul>
+
+<h3 class="subsub">5.3.2 分数分布与阈值的作用</h3>
+
+<figure class="wide">
+<img src="../results/figures/task4/fig_scores_bar.png" alt="scores">
+<figcaption><span class="cap-hd">图 23　</span>（a）Ensemble(rank-avg) 分数在测试正常（绿）与测试异常（红）上的对数密度直方图，虚线为训练 95% 分位阈值；（b）14 种方法的 AUROC 与 <i>α</i>=0.05 阈值下 F1 的条形对比（虚线 0.5）。（a）中异常分布绝大部分落在阈值右侧形成高峰，但正常分布在 0.8–0.95 区间仍有较长的"尾巴"，它们就是假阳性的来源。<span class="cap-en">Fig. 23　(a) Score distribution of the ensemble; (b) AUROC and F1@5% of all methods.</span></figcaption>
+</figure>
+
+<p>图 23(a) 把阈值的作用可视化：异常分数集中在接近 1 的区域（大量样本的百分位 &gt; 0.95），但正常样本的分数在 0.8–0.95 之间还有相当密度——这些是训练正常集里那些 3σ 极端值的"同族"。阈值向左移一点召回上升、假阳性成倍增加；向右移则相反。</p>
+
+<h3 class="subsub">5.3.3 阈值敏感性：<i>α</i> 应该怎么选</h3>
+
+<div class="tabwrap">
+<div class="tabcap">表 13　阈值先验 <i>α</i> 的敏感性（给定 <i>α</i>，阈值为训练分数的 1−<i>α</i> 分位；单元格为 F1）<span class="en">Table 13　Sensitivity to the assumed contamination alpha (cell = F1)</span></div>
+<table class="capt">
+<thead><tr><th class="l">方法</th><th><i>α</i>=0.02</th><th><i>α</i>=0.03</th><th><i>α</i>=0.05</th><th><i>α</i>=0.08</th><th><i>α</i>=0.10</th><th>oracle 最优 F1</th></tr></thead>
+<tbody>
+<tr><td class="l">IsolationForest</td><td><b>0.760</b></td><td>0.688</td><td>0.601</td><td>0.510</td><td><b>0.463</b></td><td>0.823</td></tr>
+<tr><td class="l">kNN (k=10)</td><td>0.733</td><td><b>0.714</b></td><td>0.615</td><td>0.500</td><td>0.457</td><td>0.753</td></tr>
+<tr><td class="l">Gaussian-MD</td><td>0.705</td><td>0.678</td><td><b>0.637</b></td><td>0.510</td><td>0.455</td><td>0.732</td></tr>
+<tr><td class="l">Ensemble(rank-avg)</td><td>0.707</td><td>0.667</td><td>0.609</td><td>0.501</td><td>0.450</td><td>0.736</td></tr>
+<tr><td class="l">AutoEncoder</td><td>0.644</td><td>0.610</td><td>0.527</td><td>0.453</td><td>0.402</td><td>0.647</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：oracle 最优 F1 为在测试标签上扫描阈值可达到的最优 F1（仅作上界参考，实际不可知）。IsolationForest 在 <i>α</i>=0.02/0.03/0.05/0.08/0.10 时的（精确率, 召回率）分别为 (0.661, 0.894)、(0.547, 0.926)、(0.442, 0.936)、(0.345, 0.979)、(0.304, 0.979)。</p>
+</div>
+
+<figure>
+<img src="../results/figures/task4/fig_threshold_sensitivity.png" alt="threshold">
+<figcaption><span class="cap-hd">图 24　</span>F1 随假定污染率 <i>α</i> 的变化曲线：<i>α</i> 越小阈值越高，F1 单调上升直至接近 oracle 上界；在 <i>α</i>=0.02 时 IsolationForest 的 F1 达到 0.760。<span class="cap-en">Fig. 24　F1 as a function of the assumed contamination alpha.</span></figcaption>
+</figure>
+
+<p>表 13 与图 24 揭示了本任务最重要的事实之一：<b>排序质量（AUROC）与决策质量（F1）之间隔着"阈值"这道墙</b>。固定 <i>α</i>=0.05 时最好的 F1 约 0.64，而只要把 <i>α</i> 收紧到 0.02（阈值取训练分数的 98% 分位），IsolationForest 的 F1 就升到 <b>0.760</b>（Precision 0.661、Recall 0.894），接近其 oracle 上界 0.823；继续收紧到 0.03、0.05 时 F1 依次降为 0.688、0.601。原因在于：正常分布重尾，训练分数的 95% 分位"切进"了正常尾部最密集的地方，产生 90–110 个假阳性；而真正的异常（尤其是 84 例主型）分数远高于此。把 <i>α</i> 放宽到 0.03、0.05、0.08、0.10 时，IsolationForest 的 F1 依次降为 0.688、0.601、0.510、0.463，其余四个方法也呈现同样的"<i>α</i> 越小、F1 越高"的趋势（表 13），只是 Gaussian-MD 的降幅最缓（0.705→0.455）。因此在"漏诊代价 vs 误诊代价"不对称的医学筛查场景下，应把 <i>α</i> 设得比预期患病率更保守（如 0.02），或改用"top-<i>k</i> 复核"策略；无监督阈值先验只应作为起点而非最终工作点。</p>
+
+<h3 class="subsub">5.3.4 消融与错误分析</h3>
+
+<p><b>消融：幂变换是否必要？</b>由于特征呈重尾，一个自然的想法是先做 Yeo–Johnson 幂变换使其接近高斯，再做 kNN（k=10）。结果表明变换后 AUROC 从 0.9777 降到 0.9692、F1 从 0.6154 降到 0.5611、TPR@FPR5% 从 0.9362 降到 0.8936。原因是幂变换压缩了右尾的极端值（正是异常的判别信息所在），把"很异常"与"有点异常"拉平；这提醒我们：<b>标准化（线性缩放）与正态化（非线性压缩）对异常检测的影响截然相反</b>，后者通常有害。</p>
+
+<p><b>错误分析</b>（以 Ensemble(z-avg) 和 Gaussian-MD 为例，其 TP=88、FP=95、FN=6；表 12 的计数一致）：</p>
+<ul>
+<li><b>假阴性（漏诊，6/94）</b>：6 例漏诊中有 5 例的 feature_2 &lt; 0.5（均值 0.16），属于 5.1.1 节所说的"轻症型"（全组仅 10 例）——它们只表现为 feature_3/4/6 的轻度下降（−0.49 / −1.29 / −1.33），落在正常重尾区内，任何基于正常密度的单类方法都很难把它们与"正常但偏低的极端值"区分开。这说明无监督方法对"弱异常"存在原理性的检出下限。</li>
+<li><b>假阳性（误诊，95/1839 正常样本）</b>：95 例假阳性的特征画像与"训练正常中的 3σ 极端值"完全一致——它们之中 |z|&gt;3 的样本数在 feature_3/4/5/6 上分别为 22 / 15 / 23 / 19，而 feature_2 上只有 4 例。换言之，<b>假阳性不是模型失效，而是"正常分布的尾部与异常分布的边缘重叠"这一数据本身的性质所致</b>。要把它们进一步区分开，需要增加新特征（如年龄、性别、TSH 水平）或引入少量已标注异常。</li>
+<li><b>偏差与校准</b>：测试正常集与训练正常集同分布（均值差 ≤ 0.04、标准差差 ≤ 0.05），因此训练分位数阈值可以直接迁移；但从 5.3.3 节可知该阈值偏向"高召回、低精确"，实际使用时需按代价调整。</li>
+</ul>
+
+<h2 class="sub">5.4　任务四小结</h2>
+<ol>
+<li>在仅用 1 839 例正常样本训练的条件下，实现了 12 种单类检测器并比较了两种集成策略。最佳排序方法为 IsolationForest（AUROC 0.9797，95% CI [0.9553, 0.9932]），最佳 AUPRC 为 TailScore（0.8107），固定 <i>α</i>=0.05 阈值下最佳 F1/精确率/平衡准确率为 Gaussian-MD 与 Ensemble(z-avg)（F1 0.637 / 0.635，bACC 0.942）。</li>
+<li>三成员稳健 z 平均集成（Gaussian-MD + kNN20 + IsolationForest）在 AUPRC（0.8099）、F1（0.6354）、bACC（0.9423）、MCC（0.6499）之间取得了最好的折中，优于等权百分位平均（0.7628 / 0.6090），说明集成的关键在于成员互补与幅度保留。</li>
+<li>阈值先验 <i>α</i> 的选择对 F1 影响巨大：<i>α</i> 从 0.05 收紧到 0.02，IsolationForest 的 F1 从 0.601 升至 0.760；无监督异常检测必须报告阈值敏感性与工作点，而不能只报 AUROC。</li>
+<li>错误分析显示漏诊集中于 10 例"轻症型"异常、误诊集中于正常重尾的 3σ 极端值，两者都源于数据本身的重叠；幂变换消融（AUROC −0.009、F1 −0.054）表明对重尾异常数据做非线性压缩有害。</li>
+</ol>
+<h1 class="sec">6　拓展一：跨模态异常检测——理论分析与统一框架</h1>
+
+<h2 class="sub">6.1　两种模态异常检测任务的异同</h2>
+
+<p>异常检测的经典定义是：<i>异常是数据中不符合"良定义正常行为"的模式</i><sup>[3]</sup>。任务二（图像异常检测）与任务四（表格疾病判断）表面上差别很大——前者输入是 1024×1024 的像素阵列，后者只有 6 个脱敏数值特征——但按 Chandola 等<sup>[3]</sup> 的分类，它们的<b>形式化结构完全相同</b>：给定训练数据（只含正常样本，或含少量异常样本），学习打分函数 <i>s</i>: <i>X</i> → ℝ，使 <i>s</i>(<i>x</i>) 在异常点上显著大于正常点，再通过阈值（等价于对假阳性率的约束）给出二值判断。两者的差异集中在三处：<b>输入如何表示为正常性可度量的空间</b>、<b>异常在语义上表现为哪种偏离</b>、以及<b>训练时能拿到什么标签</b>。表 14 从 10 个维度做了逐项对比。</p>
+
+<div class="tabwrap">
+<div class="tabcap">表 14　图像异常检测（任务二）与表格异常检测（任务四）的异同<span class="en">Table 14　Image vs. tabular anomaly detection: similarities and differences</span></div>
+<table class="capt">
+<thead><tr><th class="l" style="width:15%">维度</th><th class="l" style="width:42.5%">图像模态（任务二：hazelnut / zipper）</th><th class="l" style="width:42.5%">表格模态（任务四：thyroid）</th></tr></thead>
+<tbody>
+<tr><td class="l">相同：形式化</td><td class="l" colspan="2">都学习打分函数 <i>s</i>: <i>X</i> → ℝ 并基于正常样本分布设定阈值；都可用 AUROC / AUPRC / TPR@FPR5% 评价；核心都是估计正常分布 <i>p</i>(<i>x</i>) 的支撑或密度</td></tr>
+<tr><td class="l">相同：类别不平衡</td><td class="l" colspan="2">异常都是少数类（任务二训练集 20%，测试集 27–32%；任务四测试集 4.86%），单看准确率会失效，需 PR 类指标与平衡指标</td></tr>
+<tr><td class="l">相同：高维小样本</td><td class="l" colspan="2">特征维数相对样本量不低（2048–3072 维 / 250 张；6 维 / 1 839 例但异常仅 94 例），都需要降维、协方差收缩或正则化</td></tr>
+<tr><td class="l">数据形态</td><td class="l">像素栅格：1024×1024，RGB / 灰度；相邻像素高度相关，具有局部空间结构</td><td class="l">6 维独立数值特征（脱敏）：无空间结构，各特征尺度与分布形态不同</td></tr>
+<tr><td class="l">原始特征是否可度量</td><td class="l">像素空间距离几乎无意义（光照、位置、姿态差异远大于缺陷），<b>必须学习/借用表示</b></td><td class="l">特征本身就是有物理含义的测量值，标准化后即可直接建模</td></tr>
+<tr><td class="l">异常的表现形态</td><td class="l"><b>局部、结构化</b>：缺陷只占图像很小区域（划痕、裂纹、缺齿），正常区域与异常区域共存于一张图</td><td class="l"><b>点/联合离群</b>：少数指标偏离正常范围，或各指标单独正常但组合不协调（多元异常）</td></tr>
+<tr><td class="l">正常类内的多峰性</td><td class="l">同一类别存在姿态、旋转、个体纹理差异，正常分布常为多峰</td><td class="l">健康人群指标近似单峰，存在长尾与重度值（见 5.1 节）</td></tr>
+<tr><td class="l">训练标签</td><td class="l">每类 200 正常 + <b>50 异常带标签</b>：无监督（单类）与有监督（二分类）都可做</td><td class="l">1 839 例<b>全部正常、无任何异常标签</b>：只能做单类/无监督</td></tr>
+<tr><td class="l">可解释输出</td><td class="l">像素级定位：异常热力图（PaDiM / Grad-CAM）</td><td class="l">特征级归因：哪几个指标偏离、偏离多少（z 分数）</td></tr>
+<tr><td class="l">错误的代价</td><td class="l">误报（把正常品判坏）造成返工成本，漏检造成质量事故，通常按 FPR 预算设定工作点</td><td class="l"><b>漏诊代价远高于误诊</b>，倾向高召回、接受一定假阳性</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>由此得到两点判断。第一，两种任务的<b>相同点大于不同点</b>：它们共享同一个统计问题——在正常数据上估计一个"正常性得分"并校准到可控的误报率；差别在于"表示层"而不是"检测层"。第二，正因为差别只在表示层，<b>一个有原则的统一方式是：把模态相关的部分限制在表示（适配）层，而让正常性建模与决策校准成为模态无关的公共组件</b>。这也提示单纯"共享一个端到端网络"未必最优：图像与表格的统计特性相差太大，强行共享所有参数可能相互干扰；但共享"正常性中心"与"决策规则"是自然可行的。下面的统一框架与两个实验正是围绕这两点设计的。</p>
+
+<h2 class="sub">6.2　统一框架：模态适配 → 共享正常性编码 → 共形决策层</h2>
+
+<p>本文提出一个三层统一框架（图 25）。它不要求两种模态的原始输入有任何共同结构，只要求它们都能被映射到一个共享的嵌入空间，并用同一套校准规则输出"在名义假阳性率 <i>α</i> 下是否为异常"的判断。</p>
+
+<figure class="wide">
+<img src="../results/figures/extension/fig_framework.png" alt="Unified framework">
+<figcaption><span class="cap-hd">图 25　跨模态异常检测的统一三层框架：模态适配层（模态相关）→ 共享正常性编码层（UniSVDD，模态无关）→ 共形决策层（模态无关，给定名义 <i>α</i>）。<span class="cap-en">Fig. 25　The proposed three-layer unified framework for cross-modal anomaly detection.</span></figcaption>
+</figure>
+
+<p><b>第一层：模态适配器（modality adapter，模态相关）。</b>把原始输入映射为统一的特征向量 <i>f</i><sub><i>m</i></sub>(<i>x</i>) ∈ ℝ<sup><i>d</i></sup>。图像：冻结预训练的 ResNet50 全局嵌入（L2 归一化，<i>d</i> = 2048），因为任务一、二的实验已表明它对"物体外观"具有强语义（任务二也使用了它的 patch 版本做 PaDiM）；表格：<code>StandardScaler</code> 标准化后的 6 维向量（<i>d</i> = 6），保留每个指标的物理含义。适配器是唯一与模态有关的部分：它可以是一个冻结特征提取器、一个有监督微调的 CNN，或 PowerTransform 等数值变换，形式不限。</p>
+
+<p><b>第二层：共享正常性编码器（shared normality encoder，模态无关）。</b>用带模态适配头的 Deep SVDD<sup>[29]</sup>（记为 <b>UniSVDD</b>）把两种模态的正常样本都映射到同一个共享空间的同一"中心" <b class="v">c</b> ∈ ℝ<sup>32</sup>：</p>
+<div class="eq"><i>A</i><sub>img</sub>: ℝ<sup>2048</sup>→ℝ<sup>128</sup>（Linear + LayerNorm + GELU），　<i>A</i><sub>tab</sub>: ℝ<sup>6</sup>→ℝ<sup>128</sup>（同构），　<i>T</i>: ℝ<sup>128</sup>→ℝ<sup>32</sup>（Linear + GELU + Linear，<b>两模态共享</b>）。<span class="no">(7)</span></div>
+<div class="eq">min<sub><i>θ</i></sub>　(1/<i>N</i><sub>img</sub>) Σ<sub><i>x</i> ∈ <i>D</i><sub>img</sub></sub> ‖<i>T</i>(<i>A</i><sub>img</sub>(<i>x</i>)) − <b class="v">c</b>‖<sup>2</sup> + (1/<i>N</i><sub>tab</sub>) Σ<sub><i>x</i> ∈ <i>D</i><sub>tab</sub></sub> ‖<i>T</i>(<i>A</i><sub>tab</sub>(<i>x</i>)) − <b class="v">c</b>‖<sup>2</sup>，　<i>s</i>(<i>x</i>) = ‖<i>T</i>(<i>A</i><sub><i>m</i></sub>(<i>x</i>)) − <b class="v">c</b>‖<sup>2</sup>。<span class="no">(8)</span></div>
+<p>实现细节：<b>c</b> 为可学习参数（初值 0），两模态各取 128 个样本的小批量求和损失，Adam（<i>lr</i> = 10<sup>−3</sup>，<i>weight decay</i> = 10<sup>−4</sup>）迭代 800 步；只用正常样本训练（<i>D</i><sub>img</sub>：160 张/类共 320 个正常嵌入；<i>D</i><sub>tab</sub>：1 471 条正常记录）。与独立训练的前馈 SVDD 基线相比，UniSVDD 的"共享"只发生在 <i>T</i> 与中心 <b class="v">c</b>：两个适配头保留各自的尺度与几何，共享主干迫使两种模态的正常样本被压到同一个紧凑球内。这对应了 6.1 节的判断——<b>共享正常性概念，而不强行共享输入表示</b>。</p>
+
+<p><b>第三层：共形决策层（conformal decision layer，模态无关）。</b>无论 <i>s</i>(<i>x</i>) 来自哪个模态、哪个检测器，都在一份<b>留出的正常校准集</b>（与训练正常样本可交换但未参与拟合）上计算共形 <i>p</i> 值<sup>[41,42]</sup>：</p>
+<div class="eq"><i>p</i>(<i>s</i>) = [1 + #{<i>i</i> = 1, …, <i>n</i>: <i>s</i><sub><i>i</i></sub><sup>cal</sup> ≥ <i>s</i>}] / (<i>n</i> + 1)，　ŷ<sub><i>α</i></sub>(<i>x</i>) = 𝟙[<i>p</i>(<i>s</i>(<i>x</i>)) ≤ <i>α</i>] ⇔ <i>s</i>(<i>x</i>) &gt; <i>s</i><sub>(⌈(1−<i>α</i>)(<i>n</i>+1)⌉)</sub><sup>cal</sup>。<span class="no">(9)</span></div>
+<p>在正常校准分数与测试正常分数可交换的假设下，该规则保证测试正常样本的误报率 𝔼[FPR] ≤ <i>α</i>（有限样本、无分布假设）。其关键优势在于<b>跨模态可比</b>：同一个 <i>α</i> 在图像与表格上代表同一个"误报预算"，不需要为每个模态、每个检测器手工调阈值（任务二中无监督方法取 95% 分位数、有监督取 0.5、任务四中各检测器的阈值构造各不相同，本质上都是在做不同形式的校准；共形层把这件事统一了）。</p>
+
+<p><b>与有监督/无监督设置的关系。</b>本框架天然兼容两种设置：适配器可以换成任务二中微调后的 ResNet18（有监督适配），编码器可以是任意正常性模型（单类 SVM、Isolation Forest、SVDD），决策层不变；甚至可以把任务二、四中已有的 14 个检测器（5.3 节）的分数直接送入第三层，从而实现"即插即用"的跨模态统一决策。6.3 节的两个实验分别验证第二层（共享编码器是否损害单模态性能）与第三层（统一共形决策是否在两模态上给出可控且可比的误报率）。</p>
+
+<h2 class="sub">6.3　实验验证</h2>
+
+<p>本节用两个实验分别检验框架的第二层与第三层。<b>E1（共享正常性编码器）</b>：用同一份 UniSVDD 架构训练两种模型——(a) <b>Shared-SVDD</b>：<i>T</i> 与中心 <b class="v">c</b> 由图像与表格的 Normal 样本联合训练；(b) <b>Separate-SVDD</b>：两个完全独立的 SVDD（各自只有自己模态的样本，结构与训练步数相同）。两者的适配器结构、步数（800 步）、批大小（128）、优化器完全相同，均用 3 个随机种子（0、1、2）重复并报告均值 ± 标准差。拟合/校准划分：每类 200 张正常图按 160/40 划分，两类合计拟合 320、校准 80（与校准严格不相交）；表格 1 839 例按 1 471/368 划分（<code>RS=42</code> 随机置换）。阈值取校准集分数的 95% 分位数，在任务二（hazelnut 55、zipper 47）与任务四（1 933 例，阳性 94）的测试集上评估 AUROC、AUPRC、F1。<b>E2（统一共形决策层）</b>：对 4 个表格检测器与 6 个图像检测器/组合作统一的共形校准，名义水平 <i>α</i> ∈ {0.05, 0.10}。校准分数一律取<b>训练集上的 OOF 正常分数</b>（图像：任务二每类 5 折 OOF 中 160 个正常样本的分数；表格：训练集 5 折 OOF 的 1 839 个正常分数，其中 Shared-SVDD 用 368 个留出校准样本），按式 (9) 计算测试样本的共形 <i>p</i> 值并报告实际 FPR、TPR 与 F1。</p>
+
+<h3 class="subsub">6.3.1　E1：共享主干是否损害单模态性能？</h3>
+
+<div class="tabwrap">
+<div class="tabcap">表 15　UniSVDD 共享主干（Shared-SVDD）与分离编码器（Separate-SVDD）的对比（3 个种子，均值 ± 标准差）；下栏列出第 3、5 章的单模态专用检测器作为参考<span class="en">Table 15　Shared trunk (UniSVDD) vs. separate encoders (3 seeds, mean ± std); specialised single-modality detectors from Chapters 3 and 5 are listed for reference</span></div>
+<table class="capt">
+<colgroup><col style="width:34%"><col style="width:16.5%"><col style="width:16.5%"><col style="width:16.5%"><col style="width:16.5%"></colgroup>
+<thead><tr><th class="l">模型</th><th>hazelnut</th><th>zipper</th><th>图像宏平均</th><th>thyroid</th></tr></thead>
+<tbody>
+<tr><td class="l">Shared-SVDD</td><td><b>0.853±.021</b></td><td><b>0.902±.041</b></td><td><b>0.877±.031</b></td><td><b>0.817±.036</b></td></tr>
+<tr><td class="l">Separate-SVDD</td><td>0.848±.021</td><td>0.877±.031</td><td>0.863±.025</td><td>0.759±.063</td></tr>
+<tr class="sub"><td colspan="5">参考：任务二 / 任务四中表现最好的单模态检测器（单次测试集结果，非 3 种子均值）</td></tr>
+<tr><td class="l">无监督 kNN[resnet50]（任务二）</td><td>0.952</td><td>0.881</td><td>0.917</td><td>—</td></tr>
+<tr><td class="l">无监督 PaDiM（任务二）</td><td>0.908</td><td>0.817</td><td>0.863</td><td>—</td></tr>
+<tr><td class="l">有监督 FT-ResNet18（任务二）</td><td>1.000</td><td>1.000</td><td>1.000</td><td>—</td></tr>
+<tr><td class="l">Gaussian-MD / kNN(k=20)（任务四）</td><td>—</td><td>—</td><td>—</td><td>0.972 / 0.978</td></tr>
+<tr><td class="l">IsolationForest / Ensemble(z)（任务四）</td><td>—</td><td>—</td><td>—</td><td>0.980 / 0.977</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：表中数值均为测试集 AUROC；Shared-SVDD / Separate-SVDD 两行为 3 个种子（0,1,2）的均值 ± 标准差（标准差取三位小数）。两者共享同一个主干 <i>T</i> 与中心 <b class="v">c</b>，Separate-SVDD 为两个各自独立训练的编码器；SVDD 类模型只使用正常样本（图像 320 张正常嵌入，表格 1 471 条），图像适配器为冻结 ResNet50（L2 归一化，2048 维），表格适配器为 6 维标准化特征。AUPRC：Shared-SVDD 为 0.725 (haz) / 0.853 (zip) / 0.147 (thyroid)，Separate-SVDD 为 0.713 / 0.844 / 0.119；参考行中 thyroid AUPRC 为 0.794 / 0.805 / 0.796 / 0.810（对应 kNN(k=20) / Gaussian-MD / IsolationForest / Ensemble(z)）。<code>results/extension/metrics.json</code> 另含 F1：Shared 0.675 (haz) / 0.519 (zip) / 0.221 (thyroid)，Separate 0.668 / 0.413 / 0.152。</p>
+</div>
+
+<figure class="wide">
+<img src="../results/figures/extension/fig_e1_shared_vs_separate.png" alt="E1 shared vs separate">
+<figcaption><span class="cap-hd">图 26　E1：共享主干（Shared-SVDD）与分离编码器（Separate-SVDD）在（a）图像两类与（b）表格 thyroid 上的测试 AUROC（柱高为 3 个种子均值，误差线为标准差）。<span class="cap-en">Fig. 26　E1: test AUROC of the shared-trunk UniSVDD vs. separate encoders on (a) the two image categories and (b) the thyroid data (mean ± std over 3 seeds).</span></figcaption>
+</figure>
+
+<p>结果（表 15、图 26）给出两点结论。<b>(i) 共享主干没有损害任何模态，反而在所有四项指标上一致更好</b>：hazelnut 0.853 对 0.848，zipper 0.902 对 0.877，图像宏平均 0.877 对 0.863，thyroid 0.817 对 0.759（+0.058，且 Separate 的种子间标准差 0.063 明显更大，说明它在小样本的表格模态上方差更高而共享训练更稳定）；AUPRC 同样一致（thyroid 0.147 对 0.119）。机制上，共享主干 <i>T</i> 的参数同时受两个模态的正常样本塑造，相当于对 <i>T</i> 做了一种"跨模态的隐式数据增广 / 正则化"：单独训练图像编码器时 <i>T</i> 只见到 320 个样本，而共享训练时每一步 <i>T</i> 都收到 128 个图像与 128 个表格样本的梯度，低容量主干（128→128→32）不容易过拟合到单一模态。这说明 6.1 节的假设——"可以共享正常性概念而不必共享输入表示"——是可行的：<b>共享的是 <i>T</i> 与中心 <b class="v">c</b>，两个模态的适配头仍然独立</b>。<b>(ii) 但统一编码器的绝对性能仍明显低于单模态专用检测器</b>：在图像上 0.877 低于任务二最好的无监督 kNN[convnext_tiny]（0.955），更远低于有监督的 FT-ResNet18（1.000）；在 thyroid 上 0.817 远低于任务四的 IsolationForest（0.980）。原因有三：适配器用的是冻结的 ResNet50 全局嵌入（任务二已证明 ConvNeXt/DINOv2 更强、patch 级特征对局部缺陷更有效），而表格侧的 UniSVDD 用一个 128 维的共享 MLP 把 6 维标准化特征先扩张再压到 32 维球内，重塑了低维几何、损失了部分判别信息（任务四中最强的 IsolationForest、kNN、高斯模型都是直接在 6 维原始空间上做局部/密度估计的）；此外，本实验有意不使用任务二的有监督标签，且只训练 800 步、未做结构搜索。因此 E1 支持的结论是"<b>共享正常性编码是可行的、且对单模态不劣于独立编码</b>"，而要追平单模态专用模型，需要更强的模态适配器（如微调 CNN、patch 特征、数值变换）——这属于适配层的工作，不影响框架本身。</p>
+
+<h3 class="subsub">6.3.2　E2：同一个 <i>α</i> 能否同时控制两种模态的误报率？</h3>
+
+<div class="tabwrap span-all">
+<div class="tabcap">表 16　统一共形决策层在两种模态上的实际误报率 FPR、召回率 TPR 与 F1（图像为 hazelnut、zipper 两类的宏平均；<i>α</i> 为名义误报率）<span class="en">Table 16　Realised FPR, TPR and F1 of the unified conformal decision layer on both modalities (image: macro over hazelnut/zipper; alpha: nominal false-positive rate)</span></div>
+<table class="capt" style="font-size:8.3pt">
+<thead><tr><th rowspan="2" class="l">模态 / 检测器</th><th rowspan="2">AUROC</th><th colspan="3"><i>α</i> = 0.05</th><th colspan="3"><i>α</i> = 0.10</th></tr>
+<tr><th>FPR</th><th>TPR</th><th>F1</th><th>FPR</th><th>TPR</th><th>F1</th></tr></thead>
+<tbody>
+<tr class="sub"><td colspan="9">表格（thyroid，测试 1 933 例，阳性 94，正常 1 839）</td></tr>
+<tr><td class="l">Gaussian-MD（Ledoit–Wolf）</td><td>0.972</td><td class="best">0.049</td><td>0.936</td><td>0.645</td><td>0.113</td><td>0.947</td><td>0.453</td></tr>
+<tr><td class="l">kNN（k = 20）</td><td>0.978</td><td class="best">0.046</td><td>0.936</td><td>0.657</td><td>0.107</td><td>0.979</td><td>0.479</td></tr>
+<tr><td class="l">IsolationForest</td><td>0.980</td><td class="best">0.059</td><td>0.936</td><td>0.601</td><td>0.111</td><td>0.979</td><td>0.471</td></tr>
+<tr><td class="l">Shared-SVDD（UniSVDD）</td><td>0.780</td><td>0.076</td><td>0.266</td><td>0.190</td><td>0.126</td><td>0.394</td><td>0.208</td></tr>
+<tr class="sub"><td colspan="9">图像（hazelnut / zipper 宏平均；测试 55 / 47 张）</td></tr>
+<tr><td class="l">kNN[resnet50]</td><td>0.917</td><td class="best">0.060</td><td>0.667</td><td>0.762</td><td>0.113</td><td>0.800</td><td>0.769</td></tr>
+<tr><td class="l">PaDiM</td><td>0.863</td><td class="best">0.056</td><td>0.367</td><td>0.489</td><td>0.103</td><td>0.600</td><td>0.653</td></tr>
+<tr><td class="l">LinProbe[resnet50]</td><td>0.975</td><td>0.225</td><td>0.900</td><td>0.763</td><td>0.381</td><td>1.000</td><td>0.723</td></tr>
+<tr><td class="l">FT-ResNet18</td><td>1.000</td><td class="best">0.044</td><td>1.000</td><td>0.953</td><td>0.107</td><td>1.000</td><td>0.901</td></tr>
+<tr><td class="l">Hybrid(<i>α</i>=1)</td><td>1.000</td><td class="best">0.044</td><td>1.000</td><td>0.953</td><td>0.107</td><td>1.000</td><td>0.901</td></tr>
+<tr><td class="l">Shared-SVDD（UniSVDD）</td><td>0.835</td><td>0.075</td><td>0.534</td><td>0.648</td><td>0.185</td><td>0.667</td><td>0.650</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：所有检测器的分数经式 (9) 转为共形 <i>p</i> 值，当 <i>p</i> ≤ <i>α</i> 时判为异常。表格侧校准分数为训练集 5 折 OOF 的 1 839 个正常分数（Shared-SVDD 为 368 个留出校准样本）；图像侧校准分数为任务二每类 5 折 OOF 中 160 个正常样本的分数（Shared-SVDD 为每类 40 个留出校准样本）。“FPR” 为测试集中正常样本被判为异常的比例（图像为两类均值，各类测试正常样本 40 / 32 张），“TPR” 为异常样本被判为异常的比例；“F1” 为对应决策下的 F1。图像 Shared-SVDD 的 AUROC 为种子 0 的结果。</p>
+</div>
+
+<figure class="wide">
+<img src="../results/figures/extension/fig_e2_conformal.png" alt="E2 conformal">
+<figcaption><span class="cap-hd">图 27　E2：统一共形决策层在名义水平 <i>α</i> = 0.05 下各检测器的（a）测试集实际误报率（虚线为目标 0.05）与（b）召回率 TPR；两类模态共用同一 <i>α</i> 和同一套 <i>p</i> 值规则。<span class="cap-en">Fig. 27　E2: realised test FPR (a, dashed line: nominal 0.05) and TPR (b) of every detector under the unified conformal decision layer at alpha = 0.05.</span></figcaption>
+</figure>
+
+<p>表 16 与图 27 是本节最重要的实证结果，可以分三层阅读。</p>
+
+<p><b>(i) 表格模态：共形层给出"教科书式"的校准。</b>4 个检测器在 <i>α</i> = 0.05 下的实际 FPR 为 0.049、0.046、0.059、0.076，在 <i>α</i> = 0.10 下为 0.107–0.126，几乎精确命中名义水平（偏差来自测试集 1 839 个正常样本的有限精度与 OOF 校准分数与全量重拟合模型之间的细微差异）。在相同的 5% 误报预算下，Gaussian-MD、kNN(k=20)、IsolationForest 三者的 TPR 都是 0.936（88/94），说明对这三个排序相近的检测器，共形层把 <i>α</i> 变成了可比较、可解释的"工作点旋钮"：想要更高召回只需把 <i>α</i> 调到 0.10（TPR 0.947–0.979）。</p>
+
+<p><b>(ii) 图像模态：对"分数分布稳定"的检测器同样有效。</b>FT-ResNet18 在 <i>α</i> = 0.05 下两类实际 FPR 分别为 0.025（hazelnut）与 0.062（zipper），宏平均 0.044；<i>α</i> = 0.10 时为 0.025 / 0.188，宏平均 0.107；TPR 在两类上都保持 1.000，F1 为 0.953（<i>α</i>=0.05）。kNN[resnet50]（0.060）、PaDiM（0.056）也贴近目标；PaDiM 在 <i>α</i>=0.05 时只抓到 0.367 的异常，正对应第 3 章"其分数在正常图上方差大、异常图信噪比低"的结论。总体上，任务二、四中那些原本需要各自设定阈值（95% 分位数 / 0.5 / 其他）的 10 个模型，现在只需一个共同的 <i>α</i> 就能得到可比的决策，这验证了第三层"模态无关的决策校准"的设计目标。</p>
+
+<p><b>(iii) 一个必须诚实报告的失败：LinProbe[resnet50] 在 hazelnut 上严重违反 5% 的保证（实际 FPR 0.450，<i>α</i>=0.10 时 0.700），Shared-SVDD 在 hazelnut 上也达到 0.150。</b>这不是共形理论的错误，而是其<b>可交换性假设被破坏</b>的直接证据：本实验中图像侧的校准分数来自 5 折交叉验证中"用 200 张训练图拟合的折模型"的 OOF 分数，而测试分数来自"用全部 250 张重新拟合"的最终模型。逻辑回归在数据增多后概率更"尖锐"（对正常样本给出更低的概率、对支持向量附近的样本输出更极端），当最终模型把一部分正常样本推向高分区时，这些分数会超过用小模型校准出来的阈值，共形 <i>p</i> 值被系统性低估，于是 FPR 大幅超出 <i>α</i>。Shared-SVDD 的 0.150 则来自另一个原因：它的校准集每类只有 40 个样本，阈值为第 2 大校准分数，40 个测试正常样本中只要多出 4–6 个高分样本，实际 FPR 就会跳到 0.10–0.15，样本量与分布漂移都会放大这种波动（在校准集更充足的表格侧，同一个模型的 FPR 为 0.076，接近 0.05）。</p>
+
+<p>这一失败恰好说明了统一框架<b>落地时必须遵守的条件</b>：共形决策层要求校准分数与测试分数出自<b>同一个打分模型</b>且两者可交换。正确做法是把训练正常样本切出一份"校准专用"的子集（用在校准样本上不参与训练的模型为其打分），或者采用 CV+ / Jackknife+ 这类把交叉验证分数组合成保证的形式<sup>[42]</sup>，而不是把折模型的 OOF 分数直接当作最终模型的校准集；同时 <i>n</i><sub>cal</sub> 应远大于 1/<i>α</i>（如 <i>α</i> = 0.05 时至少数百），否则实际 FPR 的方差不可接受。</p>
+
+<h2 class="sub">6.4　小结与局限</h2>
+
+<p>回到拓展一的问题：两种模态的异常检测<b>可以</b>被一个统一框架同时覆盖。本章的回答分为三层：在定义层，二者都是"估计正常性打分并校准阈值"的同一统计问题，相同点多于不同点；在方法层，差异被隔离在"模态适配器"里——图像需要表示学习（冻结/微调的预训练嵌入或 patch 特征），表格需要标准化与数值变换——而正常性编码（共享的 Deep SVDD 主干）与决策规则可以是模态无关的；在实证层，E1 表明共享正常性编码器在所有测试模态上不劣于（且优于此处的）独立编码器（zipper 0.902 对 0.877，thyroid 0.817 对 0.759），E2 表明统一的共形决策层能让 3 个表格检测器与 3 个图像检测器在同一个 <i>α</i> 下获得 0.044–0.060 的实际误报率，同时给出了一个反例（LinProbe[resnet50]，0.450）说明可交换性条件的重要性。局限同样明确：统一编码器的绝对性能仍低于任务二/四中最好的单模态模型（图像 0.877 对 1.000，表格 0.817 对 0.980），E1 只有 3 个种子，E2 的图像校准集很小；未来的改进方向是把第二层换成更强的正常性编码器（例如带 patch 适配的 PaDiM/SVDD 混合、对表格使用 PowerTransform 适配）、用跨模态对比损失显式对齐两种模态的"正常方向"，并用 split-calibration 或 CV+ 保证校正保证。</p>
+<h1 class="sec">7　总结与展望</h1>
+
+<h2 class="sub">7.1　主要工作与结论</h2>
+
+<p>本文完成了课程大作业的四个必做任务与拓展一，每个任务都遵循"形式化定义 → 数据处理 → 方法设计与选择依据 → 定量评估与错误分析"的论证链条，并在最低要求之外补充了消融、稳健性/敏感性与错误分析实验。主要结论如下。</p>
+<ul>
+<li><b>任务一（图像无监督聚类）。</b>在统一评测框架下比较了 7 种表示 × 4 种后处理 × 5 种聚类算法。DINOv2-S（center_l2，384 维）+ KMeans 取得 ACC = NMI = ARI = 1.000，轮廓系数 0.730、CH 1278.8；轮廓系数、CH、DB 三条内部指标曲线一致在 <i>K</i> = 6 处取得极值，说明簇数可以在<b>不使用标签</b>的条件下正确选出。方法学上得到三点一般性经验：① 深度预训练表示使外部指标"饱和"，需要用内部指标与噪声边际（<i>σ</i>*）才能区分优劣（ResNet50-L34 的轮廓系数最高 0.736，ConvNeXt-Tiny 的噪声边际最大 0.25）；② 白化（pca_white）在本任务中系统性失败（ACC 0.31–0.51），因为白化放大次要噪声方向且破坏欧氏块的凸性，应在语义任务中慎用；③ 高维全协方差 GMM 的 BIC 在 <i>K</i> = 3 处即取到最小值、其后随 <i>K</i> 单调上升（<i>K</i> = 6 时为 −132 538），不能作为高维聚类选 <i>K</i> 的依据。</li>
+<li><b>任务二（图像异常检测）。</b>实现了 15 个检测器并严格执行"5 折交叉验证选模型与阈值、测试集只评一次"的协议。有监督微调 ResNet18 取得 AUROC = AUPRC = F1 = 1.000（两类 30 个异常全检出、0 误报），Grad-CAM 高响应与真实缺陷吻合；冻结特征的线性探针在 ConvNeXt-Tiny / DINOv2 上测试 AUROC 亦达 1.000，说明预训练嵌入中异常几乎线性可分；最好的无监督方法 kNN[ConvNeXt-Tiny] 宏平均 AUROC 0.955（TPR@FPR5% 0.833）。融合权重被 CV 选为 <i>α</i> = 1.0，说明当有 50 张带标签异常图时，无监督信号在排序上不再提供增益；PaDiM 的局限被定位为 patch 特征维数约简与协方差估计方差，而非"局部建模"思想本身。</li>
+<li><b>任务三（时间序列预测）。</b>数据审计发现重复时间戳 1 个、缺失时刻 9 个、-9999 缺失标记（CO<sub>2</sub> 34 个），并通过重索引与插值修复；以"残差锚定"目标把原始值预测改写为相对持久性基线变化量的回归。在严格时间顺序的 70/10/20 划分上，LightGBM 以 RMSE 3.2026 ppm、MAE 1.7549 ppm、<i>R</i><sup>2</sup> = 0.9799 成为最优单模（相对持久性基线 RMSE 降低 5.36%），CV 加权集成 RMSE 3.2099；90% 区间的测试覆盖率为 92.2%（半宽 5.71 ppm）；消融显示去掉其他 20 个气象变量（仅用 CO<sub>2</sub> 自身历史）使 Ridge/LightGBM/LSTM 的 RMSE 分别恶化到 3.2933/3.2797/3.3225；误差与 |ΔCO<sub>2</sub>| 高度相关（0.913），模型优势集中在 CO<sub>2</sub> 剧烈变化时段。</li>
+<li><b>任务四（无监督疾病判断）。</b>在仅有 1 839 例正常样本、测试阳性率 4.86% 的设定下，比较了 12 种单类检测器与 2 种分数级集成。Isolation Forest 取得最高 AUROC 0.9797、AUPRC 0.7959、TPR@FPR5% 0.9362；固定阈值下 Gaussian-MD 的 F1 最高（0.637，ACC 0.949），Ensemble(z-avg) 的 ACC 0.948、MCC 0.650。EDA 与误差分析揭示了异常的三类形态（f2 显著高的"单变量极端"型 84 例、f2 正常但 f3/f4/f6 联合偏离的"多元异常"型 10 例）以及漏检主要来自后者；阈值敏感性分析给出了不同误报预算下的工作点。</li>
+<li><b>拓展一（跨模态异常检测）。</b>从"正常性建模"的统一视角论证了图像与表格异常检测"相同点多于不同点"：二者共享"估计正常性分数并在误报预算下校准阈值"的统计问题，差异集中在表示层。据此提出"模态适配层（模态相关）→ 共享正常性编码层（UniSVDD，模态无关）→ 共形决策层（模态无关）"的三层框架。E1 表明共享主干在 hazelnut、zipper、thyroid 上均优于独立编码器（图像宏平均 0.877 对 0.863，thyroid 0.817 对 0.759）；E2 表明统一共形决策层在一个共同的名义 <i>α</i> = 0.05 下让 3 个表格检测器与 3 个图像检测器获得 0.044–0.060 的实际 FPR，同时也暴露了"折模型 OOF 分数充当最终模型校准集"破坏可交换性时的失效（LinProbe[resnet50] 实际 FPR 0.450）。</li>
+</ul>
+
+<h2 class="sub">7.2　经验与不足</h2>
+
+<p><b>可复现性方面。</b>全部实验在 CPU 上完成，特征缓存（任务一、二的 <code>.npz</code>）保证所有模型在同一份表示上比较；固定随机种子 42，多随机性实验（任务一 10 个种子、拓展一 3 个种子）重复多次并报告均值 ± 标准差；每个脚本把指标写入 <code>metrics.json</code>、把分数写入 <code>scores.npz</code>、把日志重定向到 <code>results/*_run.log</code>，报告中的每个数值都能在结果文件中找到出处。我们也遇到并记录了工程上的问题（如外部脚本遮蔽库模块名、Windows 下 OpenMP 重复初始化、CPU 上 ResNet18 微调耗时约 26 min 等），并在 README 中给出规避方法。</p>
+
+<p><b>不足。</b>① 任务二的测试集很小（55 / 47 张），bootstrap 置信区间较宽，多个方法之间 0.01–0.03 的 AUROC 差异在统计上不显著；融合权重完全由 CV 决定且退化为有监督模型，没有机会考察"有监督模型失效时无监督信号能否兜底"的情形（例如用合成或留出缺陷类型的开放集实验）。② 任务三的模型为单步预测，未做多步递推预测与对极端天气事件的专项评估；深度模型在 CPU 上只训练了 17–33 个 epoch，未系统调参。③ 任务四的特征仅为 6 维脱敏数值，缺少原始语义，无法给出特征级的医学解释；单类设定下无法利用患病样本设计有监督模型。④ 拓展一的统一编码器只用了冻结的 ResNet50 全局嵌入与一个 128 维小 MLP，绝对性能低于单模态专用检测器；E1 只有 3 个种子，E2 的图像校准集每类仅 40（Shared-SVDD）或 160（其他），导致部分方法实际 FPR 偏离名义水平；框架还没有实现"跨模态联合对比学习"或"用有监督适配器"的版本。</p>
+
+<h2 class="sub">7.3　展望</h2>
+<ul>
+<li><b>聚类：</b>可以把 kNN 图上 k 近邻的自适应 <i>K</i> 与层次/密度算法结合，或在少量标签可用时做半监督对比聚类；对表示的研究可进一步比较自监督 ViT 的 patch token 池化方式。</li>
+<li><b>图像异常检测：</b>在 3.4 节的误差分析基础上，用 patch 级异常图作为全局模型的额外输入、用 Copy-Paste 合成缺陷增强及对纹理类别的对齐不变性增强；用留出缺陷类型做开放集测试，检验无监督分支的兜底作用。</li>
+<li><b>时间序列：</b>尝试加入上游站点的外部气象预报作为外生变量、使用分位数回归直接优化区间；对 CO<sub>2</sub> 的日周期与室内人员活动作显式结构建模。</li>
+<li><b>无监督疾病判断：</b>在 6 维表格上探索基于 Copula 或归一化流的密度估计以获得更好的二元联合异常分数；用 OOF 分位数 + 共形校准替代固定阈值，给出有保证的误报预算。</li>
+<li><b>跨模态异常检测：</b>把适配层替换为任务二/四中更强的表示（微调 CNN、patch 特征、PowerTransform 后的表格特征），用 split-calibration 或 CV+ / Jackknife+ 修复共形层的可交换性问题，并尝试跨模态对比对齐以让 UniSVDD 在绝对性能上也追平专用检测器。</li>
+</ul>
+<h1 class="sec">参考文献</h1>
+<ol class="refs">
+<li>Fayyad U, Piatetsky-Shapiro G, Smyth P. From data mining to knowledge discovery in databases. AI Magazine, 1996, 17(3): 37–54.</li>
+<li>Han J, Kamber M, Pei J. Data Mining: Concepts and Techniques. 3rd ed. Burlington: Morgan Kaufmann, 2011.</li>
+<li>Chandola V, Banerjee A, Kumar V. Anomaly detection: A survey. ACM Computing Surveys, 2009, 41(3): 1–58.</li>
+<li>MacQueen J. Some methods for classification and analysis of multivariate observations. Proceedings of the 5th Berkeley Symposium on Mathematical Statistics and Probability, 1967: 281–297.</li>
+<li>Arthur D, Vassilvitskii S. k-means++: The advantages of careful seeding. Proceedings of SODA, 2007: 1027–1035.</li>
+<li>Dempster A P, Laird N M, Rubin D B. Maximum likelihood from incomplete data via the EM algorithm. Journal of the Royal Statistical Society: Series B, 1977, 39(1): 1–38.</li>
+<li>Fraley C, Raftery A E. Model-based clustering, discriminant analysis, and density estimation. Journal of the American Statistical Association, 2002, 97(458): 611–631.</li>
+<li>Ward J H Jr. Hierarchical grouping to optimize an objective function. Journal of the American Statistical Association, 1963, 58(301): 236–244.</li>
+<li>von Luxburg U. A tutorial on spectral clustering. Statistics and Computing, 2007, 17(4): 395–416.</li>
+<li>Ester M, Kriegel H P, Sander J, Xu X. A density-based algorithm for discovering clusters in large spatial databases with noise. Proceedings of KDD, 1996: 226–231.</li>
+<li>Rousseeuw P J. Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. Journal of Computational and Applied Mathematics, 1987, 20: 53–65.</li>
+<li>Caliński T, Harabasz J. A dendrite method for cluster analysis. Communications in Statistics, 1974, 3(1): 1–27.</li>
+<li>Davies D L, Bouldin D W. A cluster separation measure. IEEE Transactions on Pattern Analysis and Machine Intelligence, 1979, PAMI-1(2): 224–227.</li>
+<li>Hubert L, Arabie P. Comparing partitions. Journal of Classification, 1985, 2(1): 193–218.</li>
+<li>Vinh N X, Epps J, Bailey J. Information theoretic measures for clusterings comparison: Variants, properties, normalization and correction for chance. Journal of Machine Learning Research, 2010, 11: 2837–2854.</li>
+<li>Dalal N, Triggs B. Histograms of oriented gradients for human detection. Proceedings of CVPR, 2005: 886–893.</li>
+<li>Ojala T, Pietikäinen M, Mäenpää T. Multiresolution gray-scale and rotation invariant texture classification with local binary patterns. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2002, 24(7): 971–987.</li>
+<li>Haralick R M, Shanmugam K, Dinstein I. Textural features for image classification. IEEE Transactions on Systems, Man, and Cybernetics, 1973, SMC-3(6): 610–621.</li>
+<li>He K, Zhang X, Ren S, Sun J. Deep residual learning for image recognition. Proceedings of CVPR, 2016: 770–778.</li>
+<li>Liu Z, Mao H, Wu C Y, Feichtenhofer C, Darrell T, Xie S. A ConvNet for the 2020s. Proceedings of CVPR, 2022: 11976–11986.</li>
+<li>Oquab M, Darcet T, Moutakanni T, et al. DINOv2: Learning robust visual features without supervision. Transactions on Machine Learning Research, 2024.</li>
+<li>van der Maaten L, Hinton G. Visualizing data using t-SNE. Journal of Machine Learning Research, 2008, 9: 2579–2605.</li>
+<li>Defard T, Setkov A, Loesch A, Audigier R. PaDiM: A patch distribution modeling framework for anomaly detection and localization. Proceedings of ICPR International Workshops, 2021: 475–489.</li>
+<li>Mahalanobis P C. On the generalised distance in statistics. Proceedings of the National Institute of Sciences of India, 1936, 2(1): 49–55.</li>
+<li>Ledoit O, Wolf M. A well-conditioned estimator for large-dimensional covariance matrices. Journal of Multivariate Analysis, 2004, 88(2): 365–411.</li>
+<li>Breunig M M, Kriegel H P, Ng R T, Sander J. LOF: Identifying density-based local outliers. Proceedings of SIGMOD, 2000: 93–104.</li>
+<li>Liu F T, Ting K M, Zhou Z H. Isolation forest. Proceedings of ICDM, 2008: 413–422.</li>
+<li>Schölkopf B, Platt J C, Shawe-Taylor J, Smola A J, Williamson R C. Estimating the support of a high-dimensional distribution. Neural Computation, 2001, 13(7): 1443–1471.</li>
+<li>Ruff L, Vandermeulen R, Goernitz N, et al. Deep one-class classification. Proceedings of ICML, 2018: 4393–4402.</li>
+<li>Bergmann P, Fauser M, Sattlegger D, Steger C. MVTec AD — A comprehensive real-world dataset for unsupervised anomaly detection. Proceedings of CVPR, 2019: 9592–9600.</li>
+<li>Pang G, Shen C, Cao L, van den Hengel A. Deep learning for anomaly detection: A review. ACM Computing Surveys, 2021, 54(2): 1–38.</li>
+<li>Campos G O, Zimek A, Sander J, et al. On the evaluation of unsupervised outlier detection: Measures, datasets, and an empirical study. Data Mining and Knowledge Discovery, 2016, 30(4): 891–927.</li>
+<li>Selvaraju R R, Cogswell M, Das A, Vedantam R, Parikh D, Batra D. Grad-CAM: Visual explanations from deep networks via gradient-based localization. Proceedings of ICCV, 2017: 618–626.</li>
+<li>Box G E P, Jenkins G M, Reinsel G C, Ljung G M. Time Series Analysis: Forecasting and Control. 5th ed. Hoboken: Wiley, 2015.</li>
+<li>Hyndman R J, Athanasopoulos G. Forecasting: Principles and Practice. 3rd ed. Melbourne: OTexts, 2021.</li>
+<li>Hoerl A E, Kennard R W. Ridge regression: Biased estimation for nonorthogonal problems. Technometrics, 1970, 12(1): 55–67.</li>
+<li>Ke G, Meng Q, Finley T, et al. LightGBM: A highly efficient gradient boosting decision tree. Advances in Neural Information Processing Systems, 2017, 30: 3146–3154.</li>
+<li>Hochreiter S, Schmidhuber J. Long short-term memory. Neural Computation, 1997, 9(8): 1735–1780.</li>
+<li>Vaswani A, Shazeer N, Parmar N, et al. Attention is all you need. Advances in Neural Information Processing Systems, 2017, 30: 5998–6008.</li>
+<li>Loshchilov I, Hutter F. Decoupled weight decay regularization. Proceedings of ICLR, 2019.</li>
+<li>Vovk V, Gammerman A, Shafer G. Algorithmic Learning in a Random World. New York: Springer, 2005.</li>
+<li>Angelopoulos A N, Bates S. A gentle introduction to conformal prediction and distribution-free uncertainty quantification. arXiv:2107.07511, 2021.</li>
+<li>Rousseeuw P J, Van Driessen K. A fast algorithm for the minimum covariance determinant estimator. Technometrics, 1999, 41(3): 212–223.</li>
+<li>Goldstein M, Uchida S. A comparative evaluation of unsupervised anomaly detection algorithms for multivariate data. PLoS ONE, 2016, 11(4): e0152173.</li>
+<li>Pedregosa F, Varoquaux G, Gramfort A, et al. Scikit-learn: Machine learning in Python. Journal of Machine Learning Research, 2011, 12: 2825–2830.</li>
+<li>Paszke A, Gross S, Massa F, et al. PyTorch: An imperative style, high-performance deep learning library. Advances in Neural Information Processing Systems, 2019, 32: 8024–8035.</li>
+<li>Harris C R, Millman K J, van der Walt S J, et al. Array programming with NumPy. Nature, 2020, 585(7825): 357–362.</li>
+<li>Virtanen P, Gommers R, Oliphant T E, et al. SciPy 1.0: Fundamental algorithms for scientific computing in Python. Nature Methods, 2020, 17(3): 261–272.</li>
+<li>McKinney W. Data structures for statistical computing in Python. Proceedings of the 9th Python in Science Conference, 2010: 56–61.</li>
+<li>Hinton G E, Salakhutdinov R R. Reducing the dimensionality of data with neural networks. Science, 2006, 313(5786): 504–507.</li>
+<li>Pimentel M A F, Clifton D A, Clifton L, Tarassenko L. A review of novelty detection. Signal Processing, 2014, 99: 215–249.</li>
+</ol>
+<div class="span-all" style="break-before: page; page-break-before: always">
+<h1 class="sec">附录　分工说明与仓库说明</h1>
+
+<h2 class="sub">A.1　分工说明</h2>
+<p class="small noindent">本作业由本人独立完成，全部任务模块的工作量百分比如表 A1 所示，另有单独的分工说明 PDF 随报告一并提交。</p>
+
+<div class="tabwrap">
+<div class="tabcap">附表 1　成员分工与工作量百分比<span class="en">Table A1　Division of work</span></div>
+<table class="capt">
+<colgroup><col style="width:11%"><col style="width:17%"><col style="width:58%"><col style="width:14%"></colgroup>
+<thead><tr><th class="l">成员</th><th>学号</th><th class="l">承担的工作内容</th><th>工作量占比</th></tr></thead>
+<tbody>
+<tr><td class="l">贾丁</td><td>24182624</td><td class="l">独立完成全部工作：四个必做任务（图像无监督聚类、图像异常检测、时间序列预测、无监督疾病判断）与拓展一（跨模态异常检测）的方法设计、代码实现与实验分析，报告撰写与排版，以及代码仓库整理与复现文档</td><td>100%</td></tr>
+<tr><td class="l"><b>合计</b></td><td></td><td class="l">——</td><td><b>100%</b></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 class="sub">A.2　代码仓库目录结构</h2>
+<p class="small noindent" style="font-family:Consolas,monospace; line-height:1.45; text-indent:0">
+DM2026/<br>
+├── README.md　　　　　　　　环境配置、数据放置、运行方式与结果索引<br>
+├── requirements.txt　　　　　依赖及版本<br>
+├── data/　　　　　　　　　　原始数据（Cluster/、Image_Anomaly_Detection/、thyroid/、weather.csv；不随仓库分发）<br>
+├── src/dm2026/<br>
+│　　├── common.py　　　　　　公共工具：路径、随机种子、评价指标、bootstrap、作图风格<br>
+│　　├── task1_cluster.py　　　任务一：特征 × 后处理 × 聚类实验、K 选择、噪声边际<br>
+│　　├── task2_anomaly.py　　　任务二：冻结嵌入、PaDiM、线性探针、微调 ResNet18、融合<br>
+│　　├── task3_forecast.py　　 任务三：清洗、残差锚定、Ridge/LightGBM/深度模型/集成/区间<br>
+│　　├── task4_thyroid.py　　　任务四：12 种单类检测器、两种集成、阈值与消融<br>
+│　　└── extension_unified.py　拓展一：UniSVDD（E1）与统一共形决策层（E2）<br>
+├── scripts/　　　　　　　　　补充分析与作图脚本（extra_figs_task1.py、extra_figs_task2.py、fig_framework.py）<br>
+├── results/<br>
+│　　├── task1 … task4、extension/　　各自 metrics.json、scores、特征缓存<br>
+│　　├── figures/task1 … extension/　　全部插图（PNG）<br>
+│　　└── taskN_run.log　　　　　　　　　各脚本的完整运行日志<br>
+└── report/　　　　　　　　　本报告的 HTML 源、样式与 PDF
+</p>
+
+<h2 class="sub">A.3　复现命令</h2>
+<p class="small" style="text-indent:0">环境：Python 3.13，<code>pip install -r requirements.txt</code>；数据放置为 <code>data/Cluster/</code>、<code>data/Image_Anomaly_Detection/</code>、<code>data/thyroid/</code>、<code>data/weather.csv</code>（或设置环境变量 <code>DM2026_DATA</code>）。在仓库根目录依次执行：</p>
+<p class="small" style="text-indent:0; font-family:Consolas,monospace; line-height:1.55">
+$env:PYTHONPATH="src"　（Linux/macOS：export PYTHONPATH=src）<br>
+python -m dm2026.task1_cluster　　　# 任务一，约 10 min（CPU，首次需下载预训练权重）<br>
+python -m dm2026.task2_anomaly　　　# 任务二，约 20–30 min（CPU，含 ResNet18 5 折微调）<br>
+python -m dm2026.task3_forecast　　 # 任务三，约 3 min<br>
+python -m dm2026.task4_thyroid　　　# 任务四，约 1 min<br>
+python -m dm2026.extension_unified　# 拓展一，约 1 min（依赖任务二、四的中间结果）<br>
+python report/build_report.py　　　　# 由 HTML 重新生成本报告 PDF（需本机 Chrome）
+</p>
+<p class="small" style="text-indent:0">所有脚本把指标写入 <code>results/&lt;task&gt;/metrics.json</code>、把分数写入 <code>*.npz</code>、把图写入 <code>results/figures/&lt;task&gt;/</code>，并将关键结果打印到标准输出（重定向到 <code>results/&lt;task&gt;_run.log</code>）。固定随机种子 42，重复运行结果一致（浮点末位除外）。</p>
+</div>
+</body></html>

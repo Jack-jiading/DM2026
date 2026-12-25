@@ -1,0 +1,124 @@
+<h1 class="sec">6　拓展一：跨模态异常检测——理论分析与统一框架</h1>
+
+<h2 class="sub">6.1　两种模态异常检测任务的异同</h2>
+
+<p>异常检测的经典定义是：<i>异常是数据中不符合"良定义正常行为"的模式</i><sup>[3]</sup>。任务二（图像异常检测）与任务四（表格疾病判断）表面上差别很大——前者输入是 1024×1024 的像素阵列，后者只有 6 个脱敏数值特征——但按 Chandola 等<sup>[3]</sup> 的分类，它们的<b>形式化结构完全相同</b>：给定训练数据（只含正常样本，或含少量异常样本），学习打分函数 <i>s</i>: <i>X</i> → ℝ，使 <i>s</i>(<i>x</i>) 在异常点上显著大于正常点，再通过阈值（等价于对假阳性率的约束）给出二值判断。两者的差异集中在三处：<b>输入如何表示为正常性可度量的空间</b>、<b>异常在语义上表现为哪种偏离</b>、以及<b>训练时能拿到什么标签</b>。表 {{tab:e1-compare}} 从 10 个维度做了逐项对比。</p>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:e1-compare}}　图像异常检测（任务二）与表格异常检测（任务四）的异同<span class="en">Table {{tab:e1-compare}}　Image vs. tabular anomaly detection: similarities and differences</span></div>
+<table class="capt">
+<thead><tr><th class="l" style="width:15%">维度</th><th class="l" style="width:42.5%">图像模态（任务二：hazelnut / zipper）</th><th class="l" style="width:42.5%">表格模态（任务四：thyroid）</th></tr></thead>
+<tbody>
+<tr><td class="l">相同：形式化</td><td class="l" colspan="2">都学习打分函数 <i>s</i>: <i>X</i> → ℝ 并基于正常样本分布设定阈值；都可用 AUROC / AUPRC / TPR@FPR5% 评价；核心都是估计正常分布 <i>p</i>(<i>x</i>) 的支撑或密度</td></tr>
+<tr><td class="l">相同：类别不平衡</td><td class="l" colspan="2">异常都是少数类（任务二训练集 20%，测试集 27–32%；任务四测试集 4.86%），单看准确率会失效，需 PR 类指标与平衡指标</td></tr>
+<tr><td class="l">相同：高维小样本</td><td class="l" colspan="2">特征维数相对样本量不低（2048–3072 维 / 250 张；6 维 / 1 839 例但异常仅 94 例），都需要降维、协方差收缩或正则化</td></tr>
+<tr><td class="l">数据形态</td><td class="l">像素栅格：1024×1024，RGB / 灰度；相邻像素高度相关，具有局部空间结构</td><td class="l">6 维独立数值特征（脱敏）：无空间结构，各特征尺度与分布形态不同</td></tr>
+<tr><td class="l">原始特征是否可度量</td><td class="l">像素空间距离几乎无意义（光照、位置、姿态差异远大于缺陷），<b>必须学习/借用表示</b></td><td class="l">特征本身就是有物理含义的测量值，标准化后即可直接建模</td></tr>
+<tr><td class="l">异常的表现形态</td><td class="l"><b>局部、结构化</b>：缺陷只占图像很小区域（划痕、裂纹、缺齿），正常区域与异常区域共存于一张图</td><td class="l"><b>点/联合离群</b>：少数指标偏离正常范围，或各指标单独正常但组合不协调（多元异常）</td></tr>
+<tr><td class="l">正常类内的多峰性</td><td class="l">同一类别存在姿态、旋转、个体纹理差异，正常分布常为多峰</td><td class="l">健康人群指标近似单峰，存在长尾与重度值（见 5.1 节）</td></tr>
+<tr><td class="l">训练标签</td><td class="l">每类 200 正常 + <b>50 异常带标签</b>：无监督（单类）与有监督（二分类）都可做</td><td class="l">1 839 例<b>全部正常、无任何异常标签</b>：只能做单类/无监督</td></tr>
+<tr><td class="l">可解释输出</td><td class="l">像素级定位：异常热力图（PaDiM / Grad-CAM）</td><td class="l">特征级归因：哪几个指标偏离、偏离多少（z 分数）</td></tr>
+<tr><td class="l">错误的代价</td><td class="l">误报（把正常品判坏）造成返工成本，漏检造成质量事故，通常按 FPR 预算设定工作点</td><td class="l"><b>漏诊代价远高于误诊</b>，倾向高召回、接受一定假阳性</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>由此得到两点判断。第一，两种任务的<b>相同点大于不同点</b>：它们共享同一个统计问题——在正常数据上估计一个"正常性得分"并校准到可控的误报率；差别在于"表示层"而不是"检测层"。第二，正因为差别只在表示层，<b>一个有原则的统一方式是：把模态相关的部分限制在表示（适配）层，而让正常性建模与决策校准成为模态无关的公共组件</b>。这也提示单纯"共享一个端到端网络"未必最优：图像与表格的统计特性相差太大，强行共享所有参数可能相互干扰；但共享"正常性中心"与"决策规则"是自然可行的。下面的统一框架与两个实验正是围绕这两点设计的。</p>
+
+<h2 class="sub">6.2　统一框架：模态适配 → 共享正常性编码 → 共形决策层</h2>
+
+<p>本文提出一个三层统一框架（图 {{fig:ext-framework}}）。它不要求两种模态的原始输入有任何共同结构，只要求它们都能被映射到一个共享的嵌入空间，并用同一套校准规则输出"在名义假阳性率 <i>α</i> 下是否为异常"的判断。</p>
+
+<figure class="wide">
+<img src="../results/figures/extension/fig_framework.png" alt="Unified framework">
+<figcaption><span class="cap-hd">图 {{fig:ext-framework}}　跨模态异常检测的统一三层框架：模态适配层（模态相关）→ 共享正常性编码层（UniSVDD，模态无关）→ 共形决策层（模态无关，给定名义 <i>α</i>）。<span class="cap-en">Fig. {{fig:ext-framework}}　The proposed three-layer unified framework for cross-modal anomaly detection.</span></figcaption>
+</figure>
+
+<p><b>第一层：模态适配器（modality adapter，模态相关）。</b>把原始输入映射为统一的特征向量 <i>f</i><sub><i>m</i></sub>(<i>x</i>) ∈ ℝ<sup><i>d</i></sup>。图像：冻结预训练的 ResNet50 全局嵌入（L2 归一化，<i>d</i> = 2048），因为任务一、二的实验已表明它对"物体外观"具有强语义（任务二也使用了它的 patch 版本做 PaDiM）；表格：<code>StandardScaler</code> 标准化后的 6 维向量（<i>d</i> = 6），保留每个指标的物理含义。适配器是唯一与模态有关的部分：它可以是一个冻结特征提取器、一个有监督微调的 CNN，或 PowerTransform 等数值变换，形式不限。</p>
+
+<p><b>第二层：共享正常性编码器（shared normality encoder，模态无关）。</b>用带模态适配头的 Deep SVDD<sup>[29]</sup>（记为 <b>UniSVDD</b>）把两种模态的正常样本都映射到同一个共享空间的同一"中心" <b class="v">c</b> ∈ ℝ<sup>32</sup>：</p>
+<div class="eq"><i>A</i><sub>img</sub>: ℝ<sup>2048</sup>→ℝ<sup>128</sup>（Linear + LayerNorm + GELU），　<i>A</i><sub>tab</sub>: ℝ<sup>6</sup>→ℝ<sup>128</sup>（同构），　<i>T</i>: ℝ<sup>128</sup>→ℝ<sup>32</sup>（Linear + GELU + Linear，<b>两模态共享</b>）。<span class="no">(7)</span></div>
+<div class="eq">min<sub><i>θ</i></sub>　(1/<i>N</i><sub>img</sub>) Σ<sub><i>x</i> ∈ <i>D</i><sub>img</sub></sub> ‖<i>T</i>(<i>A</i><sub>img</sub>(<i>x</i>)) − <b class="v">c</b>‖<sup>2</sup> + (1/<i>N</i><sub>tab</sub>) Σ<sub><i>x</i> ∈ <i>D</i><sub>tab</sub></sub> ‖<i>T</i>(<i>A</i><sub>tab</sub>(<i>x</i>)) − <b class="v">c</b>‖<sup>2</sup>，　<i>s</i>(<i>x</i>) = ‖<i>T</i>(<i>A</i><sub><i>m</i></sub>(<i>x</i>)) − <b class="v">c</b>‖<sup>2</sup>。<span class="no">(8)</span></div>
+<p>实现细节：<b>c</b> 为可学习参数（初值 0），两模态各取 128 个样本的小批量求和损失，Adam（<i>lr</i> = 10<sup>−3</sup>，<i>weight decay</i> = 10<sup>−4</sup>）迭代 800 步；只用正常样本训练（<i>D</i><sub>img</sub>：160 张/类共 320 个正常嵌入；<i>D</i><sub>tab</sub>：1 471 条正常记录）。与独立训练的前馈 SVDD 基线相比，UniSVDD 的"共享"只发生在 <i>T</i> 与中心 <b class="v">c</b>：两个适配头保留各自的尺度与几何，共享主干迫使两种模态的正常样本被压到同一个紧凑球内。这对应了 6.1 节的判断——<b>共享正常性概念，而不强行共享输入表示</b>。</p>
+
+<p><b>第三层：共形决策层（conformal decision layer，模态无关）。</b>无论 <i>s</i>(<i>x</i>) 来自哪个模态、哪个检测器，都在一份<b>留出的正常校准集</b>（与训练正常样本可交换但未参与拟合）上计算共形 <i>p</i> 值<sup>[41,42]</sup>：</p>
+<div class="eq"><i>p</i>(<i>s</i>) = [1 + #{<i>i</i> = 1, …, <i>n</i>: <i>s</i><sub><i>i</i></sub><sup>cal</sup> ≥ <i>s</i>}] / (<i>n</i> + 1)，　ŷ<sub><i>α</i></sub>(<i>x</i>) = 𝟙[<i>p</i>(<i>s</i>(<i>x</i>)) ≤ <i>α</i>] ⇔ <i>s</i>(<i>x</i>) &gt; <i>s</i><sub>(⌈(1−<i>α</i>)(<i>n</i>+1)⌉)</sub><sup>cal</sup>。<span class="no">(9)</span></div>
+<p>在正常校准分数与测试正常分数可交换的假设下，该规则保证测试正常样本的误报率 𝔼[FPR] ≤ <i>α</i>（有限样本、无分布假设）。其关键优势在于<b>跨模态可比</b>：同一个 <i>α</i> 在图像与表格上代表同一个"误报预算"，不需要为每个模态、每个检测器手工调阈值（任务二中无监督方法取 95% 分位数、有监督取 0.5、任务四中各检测器的阈值构造各不相同，本质上都是在做不同形式的校准；共形层把这件事统一了）。</p>
+
+<p><b>与有监督/无监督设置的关系。</b>本框架天然兼容两种设置：适配器可以换成任务二中微调后的 ResNet18（有监督适配），编码器可以是任意正常性模型（单类 SVM、Isolation Forest、SVDD），决策层不变；甚至可以把任务二、四中已有的 14 个检测器（5.3 节）的分数直接送入第三层，从而实现"即插即用"的跨模态统一决策。6.3 节的两个实验分别验证第二层（共享编码器是否损害单模态性能）与第三层（统一共形决策是否在两模态上给出可控且可比的误报率）。</p>
+
+<h2 class="sub">6.3　实验验证</h2>
+
+<p>本节用两个实验分别检验框架的第二层与第三层。<b>E1（共享正常性编码器）</b>：用同一份 UniSVDD 架构训练两种模型——(a) <b>Shared-SVDD</b>：<i>T</i> 与中心 <b class="v">c</b> 由图像与表格的 Normal 样本联合训练；(b) <b>Separate-SVDD</b>：两个完全独立的 SVDD（各自只有自己模态的样本，结构与训练步数相同）。两者的适配器结构、步数（800 步）、批大小（128）、优化器完全相同，均用 3 个随机种子（0、1、2）重复并报告均值 ± 标准差。拟合/校准划分：每类 200 张正常图按 160/40 划分，两类合计拟合 320、校准 80（与校准严格不相交）；表格 1 839 例按 1 471/368 划分（<code>RS=42</code> 随机置换）。阈值取校准集分数的 95% 分位数，在任务二（hazelnut 55、zipper 47）与任务四（1 933 例，阳性 94）的测试集上评估 AUROC、AUPRC、F1。<b>E2（统一共形决策层）</b>：对 4 个表格检测器与 6 个图像检测器/组合作统一的共形校准，名义水平 <i>α</i> ∈ {0.05, 0.10}。校准分数一律取<b>训练集上的 OOF 正常分数</b>（图像：任务二每类 5 折 OOF 中 160 个正常样本的分数；表格：训练集 5 折 OOF 的 1 839 个正常分数，其中 Shared-SVDD 用 368 个留出校准样本），按式 (9) 计算测试样本的共形 <i>p</i> 值并报告实际 FPR、TPR 与 F1。</p>
+
+<h3 class="subsub">6.3.1　E1：共享主干是否损害单模态性能？</h3>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:e1-res}}　UniSVDD 共享主干（Shared-SVDD）与分离编码器（Separate-SVDD）的对比（3 个种子，均值 ± 标准差）；下栏列出第 3、5 章的单模态专用检测器作为参考<span class="en">Table {{tab:e1-res}}　Shared trunk (UniSVDD) vs. separate encoders (3 seeds, mean ± std); specialised single-modality detectors from Chapters 3 and 5 are listed for reference</span></div>
+<table class="capt">
+<colgroup><col style="width:34%"><col style="width:16.5%"><col style="width:16.5%"><col style="width:16.5%"><col style="width:16.5%"></colgroup>
+<thead><tr><th class="l">模型</th><th>hazelnut</th><th>zipper</th><th>图像宏平均</th><th>thyroid</th></tr></thead>
+<tbody>
+<tr><td class="l">Shared-SVDD</td><td><b>0.853±.021</b></td><td><b>0.902±.041</b></td><td><b>0.877±.031</b></td><td><b>0.817±.036</b></td></tr>
+<tr><td class="l">Separate-SVDD</td><td>0.848±.021</td><td>0.877±.031</td><td>0.863±.025</td><td>0.759±.063</td></tr>
+<tr class="sub"><td colspan="5">参考：任务二 / 任务四中表现最好的单模态检测器（单次测试集结果，非 3 种子均值）</td></tr>
+<tr><td class="l">无监督 kNN[resnet50]（任务二）</td><td>0.952</td><td>0.881</td><td>0.917</td><td>—</td></tr>
+<tr><td class="l">无监督 PaDiM（任务二）</td><td>0.908</td><td>0.817</td><td>0.863</td><td>—</td></tr>
+<tr><td class="l">有监督 FT-ResNet18（任务二）</td><td>1.000</td><td>1.000</td><td>1.000</td><td>—</td></tr>
+<tr><td class="l">Gaussian-MD / kNN(k=20)（任务四）</td><td>—</td><td>—</td><td>—</td><td>0.972 / 0.978</td></tr>
+<tr><td class="l">IsolationForest / Ensemble(z)（任务四）</td><td>—</td><td>—</td><td>—</td><td>0.980 / 0.977</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：表中数值均为测试集 AUROC；Shared-SVDD / Separate-SVDD 两行为 3 个种子（0,1,2）的均值 ± 标准差（标准差取三位小数）。两者共享同一个主干 <i>T</i> 与中心 <b class="v">c</b>，Separate-SVDD 为两个各自独立训练的编码器；SVDD 类模型只使用正常样本（图像 320 张正常嵌入，表格 1 471 条），图像适配器为冻结 ResNet50（L2 归一化，2048 维），表格适配器为 6 维标准化特征。AUPRC：Shared-SVDD 为 0.725 (haz) / 0.853 (zip) / 0.147 (thyroid)，Separate-SVDD 为 0.713 / 0.844 / 0.119；参考行中 thyroid AUPRC 为 0.794 / 0.805 / 0.796 / 0.810（对应 kNN(k=20) / Gaussian-MD / IsolationForest / Ensemble(z)）。<code>results/extension/metrics.json</code> 另含 F1：Shared 0.675 (haz) / 0.519 (zip) / 0.221 (thyroid)，Separate 0.668 / 0.413 / 0.152。</p>
+</div>
+
+<figure class="wide">
+<img src="../results/figures/extension/fig_e1_shared_vs_separate.png" alt="E1 shared vs separate">
+<figcaption><span class="cap-hd">图 {{fig:ext-e1}}　E1：共享主干（Shared-SVDD）与分离编码器（Separate-SVDD）在（a）图像两类与（b）表格 thyroid 上的测试 AUROC（柱高为 3 个种子均值，误差线为标准差）。<span class="cap-en">Fig. {{fig:ext-e1}}　E1: test AUROC of the shared-trunk UniSVDD vs. separate encoders on (a) the two image categories and (b) the thyroid data (mean ± std over 3 seeds).</span></figcaption>
+</figure>
+
+<p>结果（表 {{tab:e1-res}}、图 {{fig:ext-e1}}）给出两点结论。<b>(i) 共享主干没有损害任何模态，反而在所有四项指标上一致更好</b>：hazelnut 0.853 对 0.848，zipper 0.902 对 0.877，图像宏平均 0.877 对 0.863，thyroid 0.817 对 0.759（+0.058，且 Separate 的种子间标准差 0.063 明显更大，说明它在小样本的表格模态上方差更高而共享训练更稳定）；AUPRC 同样一致（thyroid 0.147 对 0.119）。机制上，共享主干 <i>T</i> 的参数同时受两个模态的正常样本塑造，相当于对 <i>T</i> 做了一种"跨模态的隐式数据增广 / 正则化"：单独训练图像编码器时 <i>T</i> 只见到 320 个样本，而共享训练时每一步 <i>T</i> 都收到 128 个图像与 128 个表格样本的梯度，低容量主干（128→128→32）不容易过拟合到单一模态。这说明 6.1 节的假设——"可以共享正常性概念而不必共享输入表示"——是可行的：<b>共享的是 <i>T</i> 与中心 <b class="v">c</b>，两个模态的适配头仍然独立</b>。<b>(ii) 但统一编码器的绝对性能仍明显低于单模态专用检测器</b>：在图像上 0.877 低于任务二最好的无监督 kNN[convnext_tiny]（0.955），更远低于有监督的 FT-ResNet18（1.000）；在 thyroid 上 0.817 远低于任务四的 IsolationForest（0.980）。原因有三：适配器用的是冻结的 ResNet50 全局嵌入（任务二已证明 ConvNeXt/DINOv2 更强、patch 级特征对局部缺陷更有效），而表格侧的 UniSVDD 用一个 128 维的共享 MLP 把 6 维标准化特征先扩张再压到 32 维球内，重塑了低维几何、损失了部分判别信息（任务四中最强的 IsolationForest、kNN、高斯模型都是直接在 6 维原始空间上做局部/密度估计的）；此外，本实验有意不使用任务二的有监督标签，且只训练 800 步、未做结构搜索。因此 E1 支持的结论是"<b>共享正常性编码是可行的、且对单模态不劣于独立编码</b>"，而要追平单模态专用模型，需要更强的模态适配器（如微调 CNN、patch 特征、数值变换）——这属于适配层的工作，不影响框架本身。</p>
+
+<h3 class="subsub">6.3.2　E2：同一个 <i>α</i> 能否同时控制两种模态的误报率？</h3>
+
+<div class="tabwrap span-all">
+<div class="tabcap">表 {{tab:e2-conf}}　统一共形决策层在两种模态上的实际误报率 FPR、召回率 TPR 与 F1（图像为 hazelnut、zipper 两类的宏平均；<i>α</i> 为名义误报率）<span class="en">Table {{tab:e2-conf}}　Realised FPR, TPR and F1 of the unified conformal decision layer on both modalities (image: macro over hazelnut/zipper; alpha: nominal false-positive rate)</span></div>
+<table class="capt" style="font-size:8.3pt">
+<thead><tr><th rowspan="2" class="l">模态 / 检测器</th><th rowspan="2">AUROC</th><th colspan="3"><i>α</i> = 0.05</th><th colspan="3"><i>α</i> = 0.10</th></tr>
+<tr><th>FPR</th><th>TPR</th><th>F1</th><th>FPR</th><th>TPR</th><th>F1</th></tr></thead>
+<tbody>
+<tr class="sub"><td colspan="9">表格（thyroid，测试 1 933 例，阳性 94，正常 1 839）</td></tr>
+<tr><td class="l">Gaussian-MD（Ledoit–Wolf）</td><td>0.972</td><td class="best">0.049</td><td>0.936</td><td>0.645</td><td>0.113</td><td>0.947</td><td>0.453</td></tr>
+<tr><td class="l">kNN（k = 20）</td><td>0.978</td><td class="best">0.046</td><td>0.936</td><td>0.657</td><td>0.107</td><td>0.979</td><td>0.479</td></tr>
+<tr><td class="l">IsolationForest</td><td>0.980</td><td class="best">0.059</td><td>0.936</td><td>0.601</td><td>0.111</td><td>0.979</td><td>0.471</td></tr>
+<tr><td class="l">Shared-SVDD（UniSVDD）</td><td>0.780</td><td>0.076</td><td>0.266</td><td>0.190</td><td>0.126</td><td>0.394</td><td>0.208</td></tr>
+<tr class="sub"><td colspan="9">图像（hazelnut / zipper 宏平均；测试 55 / 47 张）</td></tr>
+<tr><td class="l">kNN[resnet50]</td><td>0.917</td><td class="best">0.060</td><td>0.667</td><td>0.762</td><td>0.113</td><td>0.800</td><td>0.769</td></tr>
+<tr><td class="l">PaDiM</td><td>0.863</td><td class="best">0.056</td><td>0.367</td><td>0.489</td><td>0.103</td><td>0.600</td><td>0.653</td></tr>
+<tr><td class="l">LinProbe[resnet50]</td><td>0.975</td><td>0.225</td><td>0.900</td><td>0.763</td><td>0.381</td><td>1.000</td><td>0.723</td></tr>
+<tr><td class="l">FT-ResNet18</td><td>1.000</td><td class="best">0.044</td><td>1.000</td><td>0.953</td><td>0.107</td><td>1.000</td><td>0.901</td></tr>
+<tr><td class="l">Hybrid(<i>α</i>=1)</td><td>1.000</td><td class="best">0.044</td><td>1.000</td><td>0.953</td><td>0.107</td><td>1.000</td><td>0.901</td></tr>
+<tr><td class="l">Shared-SVDD（UniSVDD）</td><td>0.835</td><td>0.075</td><td>0.534</td><td>0.648</td><td>0.185</td><td>0.667</td><td>0.650</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：所有检测器的分数经式 (9) 转为共形 <i>p</i> 值，当 <i>p</i> ≤ <i>α</i> 时判为异常。表格侧校准分数为训练集 5 折 OOF 的 1 839 个正常分数（Shared-SVDD 为 368 个留出校准样本）；图像侧校准分数为任务二每类 5 折 OOF 中 160 个正常样本的分数（Shared-SVDD 为每类 40 个留出校准样本）。“FPR” 为测试集中正常样本被判为异常的比例（图像为两类均值，各类测试正常样本 40 / 32 张），“TPR” 为异常样本被判为异常的比例；“F1” 为对应决策下的 F1。图像 Shared-SVDD 的 AUROC 为种子 0 的结果。</p>
+</div>
+
+<figure class="wide">
+<img src="../results/figures/extension/fig_e2_conformal.png" alt="E2 conformal">
+<figcaption><span class="cap-hd">图 {{fig:ext-e2}}　E2：统一共形决策层在名义水平 <i>α</i> = 0.05 下各检测器的（a）测试集实际误报率（虚线为目标 0.05）与（b）召回率 TPR；两类模态共用同一 <i>α</i> 和同一套 <i>p</i> 值规则。<span class="cap-en">Fig. {{fig:ext-e2}}　E2: realised test FPR (a, dashed line: nominal 0.05) and TPR (b) of every detector under the unified conformal decision layer at alpha = 0.05.</span></figcaption>
+</figure>
+
+<p>表 {{tab:e2-conf}} 与图 {{fig:ext-e2}} 是本节最重要的实证结果，可以分三层阅读。</p>
+
+<p><b>(i) 表格模态：共形层给出"教科书式"的校准。</b>4 个检测器在 <i>α</i> = 0.05 下的实际 FPR 为 0.049、0.046、0.059、0.076，在 <i>α</i> = 0.10 下为 0.107–0.126，几乎精确命中名义水平（偏差来自测试集 1 839 个正常样本的有限精度与 OOF 校准分数与全量重拟合模型之间的细微差异）。在相同的 5% 误报预算下，Gaussian-MD、kNN(k=20)、IsolationForest 三者的 TPR 都是 0.936（88/94），说明对这三个排序相近的检测器，共形层把 <i>α</i> 变成了可比较、可解释的"工作点旋钮"：想要更高召回只需把 <i>α</i> 调到 0.10（TPR 0.947–0.979）。</p>
+
+<p><b>(ii) 图像模态：对"分数分布稳定"的检测器同样有效。</b>FT-ResNet18 在 <i>α</i> = 0.05 下两类实际 FPR 分别为 0.025（hazelnut）与 0.062（zipper），宏平均 0.044；<i>α</i> = 0.10 时为 0.025 / 0.188，宏平均 0.107；TPR 在两类上都保持 1.000，F1 为 0.953（<i>α</i>=0.05）。kNN[resnet50]（0.060）、PaDiM（0.056）也贴近目标；PaDiM 在 <i>α</i>=0.05 时只抓到 0.367 的异常，正对应第 3 章"其分数在正常图上方差大、异常图信噪比低"的结论。总体上，任务二、四中那些原本需要各自设定阈值（95% 分位数 / 0.5 / 其他）的 10 个模型，现在只需一个共同的 <i>α</i> 就能得到可比的决策，这验证了第三层"模态无关的决策校准"的设计目标。</p>
+
+<p><b>(iii) 一个必须诚实报告的失败：LinProbe[resnet50] 在 hazelnut 上严重违反 5% 的保证（实际 FPR 0.450，<i>α</i>=0.10 时 0.700），Shared-SVDD 在 hazelnut 上也达到 0.150。</b>这不是共形理论的错误，而是其<b>可交换性假设被破坏</b>的直接证据：本实验中图像侧的校准分数来自 5 折交叉验证中"用 200 张训练图拟合的折模型"的 OOF 分数，而测试分数来自"用全部 250 张重新拟合"的最终模型。逻辑回归在数据增多后概率更"尖锐"（对正常样本给出更低的概率、对支持向量附近的样本输出更极端），当最终模型把一部分正常样本推向高分区时，这些分数会超过用小模型校准出来的阈值，共形 <i>p</i> 值被系统性低估，于是 FPR 大幅超出 <i>α</i>。Shared-SVDD 的 0.150 则来自另一个原因：它的校准集每类只有 40 个样本，阈值为第 2 大校准分数，40 个测试正常样本中只要多出 4–6 个高分样本，实际 FPR 就会跳到 0.10–0.15，样本量与分布漂移都会放大这种波动（在校准集更充足的表格侧，同一个模型的 FPR 为 0.076，接近 0.05）。</p>
+
+<p>这一失败恰好说明了统一框架<b>落地时必须遵守的条件</b>：共形决策层要求校准分数与测试分数出自<b>同一个打分模型</b>且两者可交换。正确做法是把训练正常样本切出一份"校准专用"的子集（用在校准样本上不参与训练的模型为其打分），或者采用 CV+ / Jackknife+ 这类把交叉验证分数组合成保证的形式<sup>[42]</sup>，而不是把折模型的 OOF 分数直接当作最终模型的校准集；同时 <i>n</i><sub>cal</sub> 应远大于 1/<i>α</i>（如 <i>α</i> = 0.05 时至少数百），否则实际 FPR 的方差不可接受。</p>
+
+<h2 class="sub">6.4　小结与局限</h2>
+
+<p>回到拓展一的问题：两种模态的异常检测<b>可以</b>被一个统一框架同时覆盖。本章的回答分为三层：在定义层，二者都是"估计正常性打分并校准阈值"的同一统计问题，相同点多于不同点；在方法层，差异被隔离在"模态适配器"里——图像需要表示学习（冻结/微调的预训练嵌入或 patch 特征），表格需要标准化与数值变换——而正常性编码（共享的 Deep SVDD 主干）与决策规则可以是模态无关的；在实证层，E1 表明共享正常性编码器在所有测试模态上不劣于（且优于此处的）独立编码器（zipper 0.902 对 0.877，thyroid 0.817 对 0.759），E2 表明统一的共形决策层能让 3 个表格检测器与 3 个图像检测器在同一个 <i>α</i> 下获得 0.044–0.060 的实际误报率，同时给出了一个反例（LinProbe[resnet50]，0.450）说明可交换性条件的重要性。局限同样明确：统一编码器的绝对性能仍低于任务二/四中最好的单模态模型（图像 0.877 对 1.000，表格 0.817 对 0.980），E1 只有 3 个种子，E2 的图像校准集很小；未来的改进方向是把第二层换成更强的正常性编码器（例如带 patch 适配的 PaDiM/SVDD 混合、对表格使用 PowerTransform 适配）、用跨模态对比损失显式对齐两种模态的"正常方向"，并用 split-calibration 或 CV+ 保证校正保证。</p>

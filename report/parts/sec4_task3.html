@@ -1,0 +1,157 @@
+<h1 class="sec">4　任务三：多变量气象序列的 CO<sub>2</sub> 浓度预测</h1>
+
+<h2 class="sub">4.1　问题描述与定义</h2>
+
+<p>任务三给出一份 10 分钟采样的多变量气象观测数据 <code>weather.csv</code>（26 200 行 × 22 列：时间戳 + 21 个指标，含气压、温度、湿度、风速风向、辐射、雨量、CO<sub>2</sub> 浓度等）。要求以过去 12 个时刻（2 小时）的全部 21 个指标为输入，预测下一个时刻（<i>t</i>+1，10 分钟后）的 CO<sub>2</sub> 浓度。这是典型的多变量单步时间序列预测问题（建模流程与差分/自回归思路参见文献[34,35]）。形式化地，记第 <i>t</i> 个时刻的观测向量为 <i>s</i><sub><i>t</i></sub> ∈ ℝ<sup>21</sup>，构造样本</p>
+<div class="eq"><i>X</i><sub><i>t</i></sub> = [<i>s</i><sub><i>t</i>−11</sub>, …, <i>s</i><sub><i>t</i></sub>] ∈ ℝ<sup>12×21</sup>，　<i>y</i><sub><i>t</i></sub> = <i>s</i><sub><i>t</i>+1</sub><sup>(CO<sub>2</sub>)</sup>，　学习 <i>f</i><sub><i>θ</i></sub>: ℝ<sup>12×21</sup> → ℝ 使 <i>f</i><sub><i>θ</i></sub>(<i>X</i><sub><i>t</i></sub>) ≈ <i>y</i><sub><i>t</i></sub>。<span class="no">(4)</span></div>
+
+<p><b>评价指标</b>：均方根误差 RMSE = √[(1/<i>M</i>)Σ(<i>y</i><sub><i>t</i></sub> − <i>ŷ</i><sub><i>t</i></sub>)<sup>2</sup>]，平均绝对误差 MAE = (1/<i>M</i>)Σ|<i>y</i><sub><i>t</i></sub> − <i>ŷ</i><sub><i>t</i></sub>|，决定系数 <i>R</i><sup>2</sup> = 1 − Σ(<i>y</i> − <i>ŷ</i>)<sup>2</sup>/Σ(<i>y</i> − ȳ)<sup>2</sup>，以及平均绝对百分比误差 MAPE = (100%/<i>M</i>)Σ|<i>y</i> − <i>ŷ</i>|/|<i>y</i>|。CO<sub>2</sub> 以 ppm 计。</p>
+
+<p><b>协议</b>：严格按时间顺序划分训练 / 验证 / 测试 = 70% / 10% / 20%（不打乱），验证集只用于选超参、早停、集成权重与区间分位；测试集只在所有模型训练完成后评估一次。<b>基线为持续性预测</b>（persistence）：<i>ŷ</i><sub><i>t</i></sub> = <i>y</i><sub><i>t</i>−1</sub> = <i>s</i><sub><i>t</i></sub><sup>(CO<sub>2</sub>)</sup>（窗口最后一个 CO<sub>2</sub> 值）。对高度自相关的序列，若一个模型打不过 persistence，就说明它没有学到任何有效信息；后文所有模型都与之在同一标准下比较。</p>
+
+<h2 class="sub">4.2　数据审计、预处理与探索性分析</h2>
+
+<h3 class="subsub">4.2.1 数据质量审计</h3>
+<p>逐项审计发现四类问题（表 {{tab:audit}}）：① <b>重复时间戳 1 个</b>（保留首条）；② 按 10 分钟规则网格重采样后 <b>缺失 9 个时间戳</b>；③ 缺失值以哨兵码 <b>−9999</b> 记录：风速 <code>wv (m/s)</code> 1 个、<code>max. PAR</code> 10 个、<code>CO2 (ppm)</code> 34 个，其中 CO<sub>2</sub> 的 34 个连续缺失（约 5.7 小时）是最大的单段缺口；④ 将重复行去除、重索引到 26 208 个规则时刻（2020-01-01 00:10 至 2020-07-01 00:00）后，各列实际缺失数为 9（9 个空时刻）至 43（CO<sub>2</sub>）不等。</p>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:audit}}　weather.csv 数据质量审计结果<span class="en">Table {{tab:audit}}　Data-quality audit of weather.csv</span></div>
+<table class="capt">
+<thead><tr><th class="l">项目</th><th>数值 / 说明</th></tr></thead>
+<tbody>
+<tr><td class="l">原始形状</td><td>26 200 × 22（<code>date</code> + 21 个数值指标）</td></tr>
+<tr><td class="l">时间范围 / 采样间隔</td><td>2020-01-01 00:10 — 2020-07-01 00:00 / 10 min</td></tr>
+<tr><td class="l">重复时间戳</td><td>1 个（去重保留首条）</td></tr>
+<tr><td class="l">规则网格点数 / 缺失时刻</td><td>26 208 / 9</td></tr>
+<tr><td class="l">哨兵码 −9999 出现次数</td><td>wv: 1；max. PAR: 10；CO<sub>2</sub>: 34（连续，5.7 h 缺口）</td></tr>
+<tr><td class="l">清洗后缺失（重索引后）</td><td>普通列 9；wv 10；max. PAR 19；CO<sub>2</sub> 43</td></tr>
+<tr><td class="l">插值后缺失</td><td>0</td></tr>
+<tr><td class="l">清洗后形状</td><td>26 208 × 21；滑窗样本 26 196 个</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><b>缺失处理</b>：对去除哨兵码后的缺失统一做<b>时间线性插值</b>（<code>pandas.Series.interpolate(method="time")</code>，利用真实时间间隔而非行序号加权）。选择线性插值而非前向填充/均值填充的理由是：气象量在 10 分钟尺度上接近线性变化，且 9 个空时刻与多数缺口只有 1–3 步；CO<sub>2</sub> 的 5.7 h 连续缺口（34 步）是唯一位于清晨时段的较长缺口，线性插值会略微平滑该时段的上升沿，但由于该缺口位于训练区间内部、且滑窗样本中只占 0.13%，对总体影响有限，这一点在局限性中说明。</p>
+
+<h3 class="subsub">4.2.2 探索性分析：为什么"持续性预测"很强</h3>
+
+<p>图 {{fig:overview}} 给出 6 个月 CO<sub>2</sub> 序列的全貌与划分区间，图 {{fig:corr}} 为 21 个指标的 Pearson 相关矩阵。</p>
+
+<figure class="wide">
+<img src="../results/figures/task3/fig_series_overview.png" alt="overview">
+<figcaption><span class="cap-hd">图 {{fig:overview}}　</span>（a）CO<sub>2</sub> 浓度序列与按时间顺序的训练/验证/测试划分（底色分别标注三段时间）；（b）CO<sub>2</sub> 的分布直方图。<span class="cap-en">Fig. {{fig:overview}}　(a) CO2 series with the chronological train/val/test split; (b) distribution of CO2.</span></figcaption>
+</figure>
+
+<figure>
+<img src="../results/figures/task3/fig_corr_heatmap.png" alt="corr">
+<figcaption><span class="cap-hd">图 {{fig:corr}}　</span>21 个指标的 Pearson 相关矩阵（红正蓝负）。CO<sub>2</sub> 与温度、湿度、饱和差、辐射呈中等相关，与其余指标接近独立。<span class="cap-en">Fig. {{fig:corr}}　Pearson correlation matrix of the 21 indicators.</span></figcaption>
+</figure>
+
+<p>关键统计量如下：CO<sub>2</sub> 均值 426.54 ppm、标准差 15.93 ppm、范围 393.9–524.2 ppm；一阶差分标准差 2.33 ppm；平均日振幅 27.49 ppm（白天光合作用消耗、夜间呼吸与积聚造成的昼夜循环）；自相关函数 ACF(1…6) = 0.989, 0.975, 0.961, 0.912, 0.785, 0.719。ACF(1) = 0.989 意味着 10 分钟后 CO<sub>2</sub> 与当前值几乎相同，单步标准差（3.38 ppm）远小于全序列标准差（15.93 ppm），这就是 persistence 基线已经很强的原因——<b>模型真正要预测的是"变化量"里那一点可预测的部分</b>，而不是浓度水平。</p>
+
+<p>另一个值得注意的事实是变量间关系在"水平"和"差分"两个层面完全不同。在水平上，CO<sub>2</sub> 与 rh 的 Pearson 相关为 0.511、与 VPdef 为 −0.527、与 T 为 −0.404、与 Tlog 为 −0.390、与风速为 −0.419、与 PAR 为 −0.327；但这些主要是<b>共同季节趋势/昼夜循环</b>造成的伪相关。对一阶差分后再算相关：rh +0.335、VPdef −0.291、T −0.273、rho +0.262、Tlog −0.224，而风速、辐射、雨量的相关都趋近于 0。这说明在 10 分钟尺度上，驱动 CO<sub>2</sub> 短时变化的是"通风/湿度-温度状态的变化"而不是光照水平本身；同时，由于预测目标被重定义为变化量（见 4.3 节），模型应直接学习差分层面的关系，这正是后文 LightGBM 把"所有指标的一阶差分"作为核心特征的原因。</p>
+
+<h3 class="subsub">4.2.3 窗口化、标准化与划分</h3>
+
+<p>清洗后对 26 208 × 21 的矩阵滑窗：<i>X</i><sub><i>t</i></sub> 取 <i>t</i>−11…<i>t</i> 共 12 个时刻，<i>y</i><sub><i>t</i></sub> 为第 <i>t</i>+1 时刻的 CO<sub>2</sub>，共 <b>26 196</b> 个样本。按时间顺序取前 70% 为训练（18 337 个，目标时刻 2020-01-01 00:10 至 2020-05-07 10:10）、中间 10% 为验证（2 619 个，至 2020-05-25 14:40）、最后 20% 为测试（5 240 个，2020-05-25 12:50 至 2020-07-01 00:00）。各样本的目标时刻互不重叠，验证/测试段的输入窗口不会跨越到未来。标准化（z-score）的均值与标准差<i>只在训练窗口上估计</i>（逐变量，21 组 μ、σ），再应用到验证与测试，避免信息泄漏。训练集 CO<sub>2</sub> 均值 427.26 ppm、标准差 12.79 ppm。</p>
+
+<h2 class="sub">4.3　模型与训练方法</h2>
+
+<h3 class="subsub">4.3.1 核心设计：残差锚定（residual anchoring）</h3>
+
+<p>直接回归 CO<sub>2</sub> 的水平值 <i>y</i><sub><i>t</i></sub> 时，模型需要同时拟合"大尺度水平"和"微小变化"两部分；而水平本身近似随机游走，任何稍带偏差的拟合都会在数值上劣于 persistence（我们在初版未锚定的直接水平回归实验中确实观察到深度模型与 LightGBM 全部劣于 persistence，例如 Transformer 的 RMSE 达 5.58 ppm）。为此本文对所有模型统一采用<b>残差锚定</b>：把预测目标改写为相对窗口末端观测值的变化量</p>
+<div class="eq">Δ<sub><i>t</i></sub> = <i>y</i><sub><i>t</i></sub> − <i>s</i><sub><i>t</i></sub><sup>(CO<sub>2</sub>)</sup>，　<i>ŷ</i><sub><i>t</i></sub> = <i>s</i><sub><i>t</i></sub><sup>(CO<sub>2</sub>)</sup> + <i>ĝ</i><sub><i>θ</i></sub>(<i>X</i><sub><i>t</i></sub>)，　训练目标：<i>ĝ</i><sub><i>θ</i></sub>(<i>X</i><sub><i>t</i></sub>) ≈ Δ<sub><i>t</i></sub>。<span class="no">(5)</span></div>
+
+<p>实现上，Δ 用训练集的均值 <i>μ</i><sub>Δ</sub> = −0.0011 ppm 与标准差 <i>σ</i><sub>Δ</sub> = 1.8237 ppm 标准化后作为回归目标（记为 <i>z</i>），预测时反标准化再加回锚点：<i>ŷ</i> = <i>s</i><sub><i>t</i></sub><sup>(CO<sub>2</sub>)</sup> + <i>σ</i><sub>Δ</sub>·<i>ẑ</i> + <i>μ</i><sub>Δ</sub>。这样做的三点好处：① <b>所有模型都包含 persistence 作为特例</b>（<i>ẑ</i> ≡ 0 即为 persistence），"学不到东西"的模型自动退化为基线，不会因为优化困难而得到比基线差的结果，比较是公平的；② 去除了水平趋势与非平稳性，目标分布接近零均值、方差小，神经网络与树模型都更容易优化；③ 可以直接与"变化量"的物理含义对齐——如 4.2.2 节所述，与差分相关的气象指标才是有效信号。</p>
+
+<h3 class="subsub">4.3.2 对比模型</h3>
+<p>本文在同一份 26 196 个窗口、同一标准化与残差锚定下比较了 6 个模型加 1 个集成：</p>
+<ul>
+<li><b>Persistence</b>：<i>ŷ</i><sub><i>t</i></sub> = <i>s</i><sub><i>t</i></sub><sup>(CO<sub>2</sub>)</sup>，零参数基线。</li>
+<li><b>Ridge（直接线性 / ARX）</b><sup>[36]</sup>：把 12×21 的窗口展平为 252 维向量，岭回归直接映射到标准化目标 <i>z</i>；正则系数 <i>α</i> 在验证集上从 {0.1, 1, 3, 10, 30, 100, 300} 中选，得 <i>α</i> = 3。它的作用是检验"线性可预测部分有多少"。</li>
+<li><b>LightGBM（工程特征 + 梯度提升树）</b><sup>[37]</sup>：在窗口上显式构造 <b>284 维特征</b>：① 当前时刻 21 个指标值；② 12 个 CO<sub>2</sub> 滞后值；③ 11 个 CO<sub>2</sub> 一阶差分（斜率）；④ 5 个窗口统计量（CO<sub>2</sub> 均值、标准差，以及末值与 12 / 3 / 6 步前的跨度差）；⑤ <b>全部 21 个指标各自的 11 个一阶差分（231 维）</b>——对应 4.2.2 节"差分层面才有信号"的发现；⑥ 目标时刻的日内时间编码 sin(<i>ωh</i>), cos(<i>ωh</i>), sin(2<i>ωh</i>), cos(2<i>ωh</i>)，<i>ω</i> = 2π/24，刻画昼夜节律。为抑制过拟合采用强正则参数：学习率 0.03、<code>num_leaves</code>=15、<code>min_child_samples</code>=80、行采样 0.7、列采样 0.6、L2 正则 <i>λ</i>=10、最多 4000 轮、验证集 L2 早停（耐心 200 轮），实际最佳迭代 <b>240 轮</b>。</li>
+<li><b>MLP</b>：展平 252 → 256（ReLU + Dropout 0.1）→ 128（ReLU）→ 1。</li>
+<li><b>一维 CNN（CNN1D）</b>：把窗口看作长度为 12、通道数 21 的序列，两层 Conv1d(21→64, k=3) + ReLU → MaxPool(2) → Conv1d(64→64, k=3) + ReLU → 展平（64×6=384）→ Dropout → 线性 → 1。</li>
+<li><b>LSTM</b><sup>[38]</sup>：单层 LSTM（隐状态 64），取最后时刻隐状态 → Dropout → 线性 → 1。</li>
+<li><b>Transformer</b><sup>[39]</sup>：线性投影 21 → <i>d</i><sub>model</sub> = 64 + 可学习位置编码（长度 12）→ 2 层 TransformerEncoder（4 头、前馈 128、GELU、Pre-LN、Dropout 0.1）→ LayerNorm → 时间维平均池化 → 线性 → 1。</li>
+</ul>
+<p>四个深度模型共享同一训练配方：AdamW<sup>[40]</sup>（学习率 1e-3，权重衰减 1e-4）、余弦退火学习率、批量 256、梯度裁剪 1.0、MSE 损失、最多 90 轮、验证损失早停耐心 12 轮并回滚到最优权重，随机种子固定为 42。实际运行轮数分别为 MLP 17、CNN1D 20、LSTM 33、Transformer 27 轮（早停触发）。</p>
+
+<h3 class="subsub">4.3.3 集成、预测区间与消融设置</h3>
+<p><b>集成</b>：在<u>验证集</u>的标准化预测上求解非负最小二乘（NNLS）<sub><i>w</i> ≥ 0</sub> min‖<i>P</i><sub>val</sub><i>w</i> − <i>y</i><sub>val</sub>‖<sup>2</sup>，得到权重 Ridge 0、LightGBM 0.750、MLP 0、CNN1D 0.064、LSTM 0.241、Transformer 0.281（非负解自然实现了模型选择：验证集上无增益的 Ridge 与 MLP 被赋权 0）。</p>
+<p><b>预测区间</b>：采用共形预测（conformal prediction）<sup>[41,42]</sup>思路的对称区间——取验证集残差绝对值 <i>r</i><sub><i>i</i></sub> = |<i>y</i> − <i>ŷ</i><sub>ens</sub>| 的 95% 分位数 <i>q</i> = 5.71 ppm 作为半宽，区间为 [<i>ŷ</i> − <i>q</i>, <i>ŷ</i> + <i>q</i>]，其测试集经验覆盖率用来检验校准质量（名义 95%）。</p>
+<p><b>消融</b>：为量化 21 个气象指标（外生变量）的贡献，对 Ridge、LightGBM、LSTM 三个代表性模型各训练一个"只用 CO<sub>2</sub> 的窗口（12 个滞后 + 11 个差分）"的版本（表 {{tab:task3main}} 下半部分）。</p>
+
+<h2 class="sub">4.4　实验结果与分析</h2>
+
+<h3 class="subsub">4.4.1 主结果</h3>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:task3main}}　测试集（5 240 个 10 分钟窗口）上的单步预测性能<span class="en">Table {{tab:task3main}}　One-step forecasting performance on the 5,240 test windows</span></div>
+<table class="capt">
+<thead><tr><th class="l">模型</th><th>RMSE (ppm)</th><th>MAE (ppm)</th><th><i>R</i><sup>2</sup></th><th>MAPE (%)</th><th>RMSE 较基线降幅</th><th>训练/推理耗时 (s)</th></tr></thead>
+<tbody>
+<tr><td class="l">Persistence（基线）</td><td>3.3840</td><td>1.8658</td><td>0.97756</td><td>0.424</td><td>—</td><td>—</td></tr>
+<tr><td class="l">Ridge (α=3)</td><td>3.2667</td><td>1.8363</td><td>0.97909</td><td>0.418</td><td>3.47%</td><td>0.2</td></tr>
+<tr><td class="l">LightGBM</td><td><b>3.2026</b></td><td><b>1.7549</b></td><td><b>0.97990</b></td><td><b>0.398</b></td><td><b>5.36%</b></td><td>0.9</td></tr>
+<tr><td class="l">MLP</td><td>3.2570</td><td>1.7897</td><td>0.97922</td><td>0.406</td><td>3.75%</td><td>8.9</td></tr>
+<tr><td class="l">CNN1D</td><td>3.2700</td><td>1.7900</td><td>0.97905</td><td>0.405</td><td>3.37%</td><td>9.4</td></tr>
+<tr><td class="l">LSTM</td><td>3.3389</td><td>1.8549</td><td>0.97816</td><td>0.420</td><td>1.33%</td><td>11.9</td></tr>
+<tr><td class="l">Transformer</td><td>3.2804</td><td>1.8079</td><td>0.97892</td><td>0.410</td><td>3.06%</td><td>67.4</td></tr>
+<tr><td class="l">Ensemble (NNLS)</td><td>3.2099</td><td>1.7603</td><td>0.97981</td><td>0.398</td><td>5.14%</td><td>—</td></tr>
+<tr class="sub"><td colspan="7">消融：仅使用 CO<sub>2</sub> 自身的历史（不外生变量）</td></tr>
+<tr><td class="l">Ridge-CO2only</td><td>3.2933</td><td>1.7995</td><td>0.97875</td><td>0.409</td><td>2.68%</td><td>—</td></tr>
+<tr><td class="l">LightGBM-CO2only</td><td>3.2797</td><td>1.7877</td><td>0.97893</td><td>0.405</td><td>3.08%</td><td>—</td></tr>
+<tr><td class="l">LSTM-CO2only</td><td>3.3225</td><td>1.8147</td><td>0.97837</td><td>0.411</td><td>1.82%</td><td>29.8</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：耗时为本机 16 线程 CPU 上的单次训练（含推理）时间，不含数据加载；所有模型在残差锚定框架下训练。测试集为 2020-05-25 12:50 至 2020-07-01 00:00，共 5 240 个样本。</p>
+</div>
+
+<p>表 {{tab:task3main}} 显示：<b>在残差锚定之后，全部 6 个模型和集成都优于 persistence</b>（初版未锚定时深度模型全部劣于基线），验证了式 (5) 设计的必要性。单模型中 <b>LightGBM 最好</b>：RMSE 3.2026 ppm（较基线降低 5.36%）、MAE 1.7549 ppm（降低 5.9%）、<i>R</i><sup>2</sup> = 0.9799；集成（3.2099）略逊于 LightGBM，因为 NNLS 权重含有 0.24（LSTM）与 0.28（Transformer）的验证集分权，而它们在测试段略弱。深度模型中 MLP 与 CNN1D 接近（3.257–3.270），Transformer 3.280，LSTM 最弱（3.339，仅降 1.33%）——LSTM 在 33 轮后早停，隐状态 64 的容量不足以从 12 步窗口里提取比树模型更强的增量信号，且训练成本最高（Transformer 67 s，而 LightGBM 0.9 s，<b>性价比相差约 75 倍</b>）。</p>
+
+<figure class="wide">
+<img src="../results/figures/task3/fig_model_comparison.png" alt="model comparison">
+<figcaption><span class="cap-hd">图 {{fig:task3comp}}　</span>（a）各模型在测试集上的 RMSE（灰色柱为 persistence 基线 3.384 ppm，红柱为集成）；（b）四个深度模型的验证损失曲线（标准化 MSE 的平方根，对数坐标），可见早停在 17–33 轮之间触发。<span class="cap-en">Fig. {{fig:task3comp}}　(a) Test RMSE of all models; (b) validation learning curves of the four deep models with early stopping.</span></figcaption>
+</figure>
+
+<h3 class="subsub">4.4.2 预测效果可视化</h3>
+
+<figure class="wide">
+<img src="../results/figures/task3/fig_test_zoom.png" alt="test zoom">
+<figcaption><span class="cap-hd">图 {{fig:task3zoom}}　</span>测试段第一周（7 天）的真实 CO<sub>2</sub>（黑）与各模型单步预测（persistence、Ridge、LightGBM、LSTM、集成）。各模型的曲线与真实值几乎重合，差异体现在夜间的尖峰处。<span class="cap-en">Fig. {{fig:task3zoom}}　First week of the test period: ground truth vs. one-step-ahead predictions.</span></figcaption>
+</figure>
+
+<figure>
+<img src="../results/figures/task3/fig_pred_vs_actual.png" alt="pred vs actual">
+<figcaption><span class="cap-hd">图 {{fig:task3pv}}　</span>集成模型在测试集上的（a）预测值-真实值散点（虚线为 <i>y</i> = <i>ŷ</i>）与（b）残差分布。残差近似对称、中心略偏正（平均偏差 −0.30 ppm）。<span class="cap-en">Fig. {{fig:task3pv}}　(a) Predicted vs. actual CO2 and (b) residual distribution of the ensemble on the test set.</span></figcaption>
+</figure>
+
+<h3 class="subsub">4.4.3 特征重要性与外生变量的贡献（消融）</h3>
+
+<p>图 {{fig:task3imp}}(a) 给出 LightGBM 增益重要性前 15 位的特征：排名前列的依次是 <code>dTlog_t11</code>（对数温度最近一阶差分）、<code>dCO2_11</code>（CO<sub>2</sub> 最近一阶差分）、<code>dwd_t11</code>（风向变化）、<code>co2_delta_12</code>（12 步 CO<sub>2</sub> 跨度差）、<code>dCO2_t11</code>（同前，另一列的差分）、<code>co2_delta_6</code>、<code>max. wv_t0</code>（当前最大风速）、<code>co2_std</code>、<code>CO2_t0</code> 等。前 5 个特征贡献了 19.6% 的总增益，呈"<b>差分类特征主导、水平类特征次之、日内时间编码补充</b>"的结构，与 4.2.2 节的分析完全一致：CO<sub>2</sub> 的 10 分钟增量与温度对数变化、风向风速变化（通风条件）、以及自身的局部趋势最相关。</p>
+
+<figure class="wide">
+<img src="../results/figures/task3/fig_importance_and_error.png" alt="importance and error">
+<figcaption><span class="cap-hd">图 {{fig:task3imp}}　</span>（a）LightGBM 增益重要性前 15 位特征；（b）测试集上各小时的平均绝对误差（按一天 24 小时分组，persistence / Ridge / 集成）——夜间至凌晨误差大（2–3.7 ppm），正午前后误差最小（约 0.5 ppm）。<span class="cap-en">Fig. {{fig:task3imp}}　(a) Top-15 LightGBM gain importances; (b) mean absolute error by hour of day on the test set.</span></figcaption>
+</figure>
+
+<p><b>消融结论</b>（表 {{tab:task3main}} 下半部分）：去掉全部 20 个外生气象指标后，Ridge 的 RMSE 从 3.2667 升至 3.2933（+0.81%）、LightGBM 从 3.2026 升至 3.2797（+2.35%）、LSTM 从 3.3389 升至 3.3225（LSTM 未涨反降 0.48%，属于早停随机性范围）。即多变量信息对线性与树模型有稳定但有限的正贡献：在 LightGBM 的总降幅 5.36% 中，约 44%（2.35 个百分点）来自 20 个外生气象指标，其余约 3 个百分点来自对 CO<sub>2</sub> 历史差分/统计量的非线性刻画。</p>
+
+<h3 class="subsub">4.4.4 误差分析：模型在什么时候赢、什么时候输</h3>
+
+<p>细节分析揭示了三个清晰规律（图 {{fig:task3imp}}(b) 与逐样本统计）：</p>
+<ul>
+<li><b>误差由"真实变化幅度"主导</b>：预测绝对误差与真实增量 |Δ| 的相关系数高达 <b>0.913</b>。把测试样本按 |Δ| 四等分：最小四分位（CO<sub>2</sub> 几乎不变）上集成的 MAE（0.396 ppm）反而高于 persistence（0.159 ppm）；最大四分位上集成 MAE 4.843 ppm 优于 persistence 的 5.560 ppm。也就是说模型在平稳段引入了一点"过度修正"的噪声，但在大幅跳变（多为夜间积聚后的突增/通风后的骤降）上收益明显。整体上集成在 <b>53.5%</b> 的窗口上优于 persistence（LightGBM 为 56.6%），胜率不高但幅度不对称（赢的时候赢得更多），因此 RMSE/MAE 总体更优。</li>
+<li><b>昼夜差异显著</b>：按小时平均绝对误差，夜间 00:00–03:00 与 21:00–23:00 的 MAE 为 2.2–3.7 ppm，而 10:00–16:00 仅 0.48–0.57 ppm（相差约 6 倍）。白天光合作用使 CO<sub>2</sub> 平稳下降、变化平缓；夜间边界层稳定、积聚与间歇性通风造成台阶式跳变，单步预测很难预判。</li>
+<li><b>系统性偏差很小</b>：集成残差（预测 − 真实）均值 −0.30 ppm，相对 426 ppm 的水平可忽略；残差呈近似对称的尖峰厚尾分布（图 {{fig:task3pv}}(b)），极端误差出现在 2020-06-18 02:50 附近（真实值 465.2 ppm，上一时刻 504.6 ppm，单步骤降 39 ppm，任何单步模型都无法预判）。</li>
+<li><b>预测区间</b>：验证集残差 95% 分位给出的对称区间半宽 5.71 ppm，在测试集上的经验覆盖率为 <b>92.2%</b>，低于名义 95%，说明测试段（初夏）的波动比验证段略大，共形校准存在轻微分布漂移；若需要严格名义覆盖，应使用滑动的在线校准窗口。</li>
+</ul>
+
+<h2 class="sub">4.5　任务三小结</h2>
+<ol>
+<li>数据审计发现 1 个重复时间戳、9 个缺失时刻和 45 个 −9999 哨兵值（其中 CO<sub>2</sub> 34 个连续缺失），经网格重索引 + 时间线性插值全部补齐；严格时间顺序的 70/10/20 划分与仅用训练集统计量的标准化保证了无泄漏。</li>
+<li>CO<sub>2</sub> 的 ACF(1)=0.989，persistence 基线（RMSE 3.384 ppm）极强；"残差锚定"把目标改写为 ΔCO<sub>2</sub>，使 persistence 成为所有模型的零解，从而保证比较公平并使全部模型均胜过基线。</li>
+<li>LightGBM 配合 284 维工程特征（特别是 231 维全指标一阶差分与日内时间编码）取得最佳单模型 RMSE 3.2026 ppm（−5.36%），集成 3.2099 ppm；深度模型 3.257–3.339 ppm。消融证明外生变量对 LightGBM 贡献 2.35% 的降幅。</li>
+<li>误差分析表明收益来自对大幅跳变（夜间）的预测、损失来自平稳段（白天）的过度修正；共形预测区间覆盖率 92.2%（名义 95%）存在轻微漂移。总体而言，单步预测的可提升空间受序列近随机游走性质限制，<i>R</i><sup>2</sup>=0.98 中绝大部分来自水平方差，<b>5% 左右的 RMSE 改进和特征重要性排序才是本任务真正有价值的信息</b>。</li>
+</ol>

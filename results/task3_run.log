@@ -1,0 +1,22 @@
+[task3] cleaned grid: (26208, 21), first=2020-01-01 00:10:00, last=2020-07-01 00:00:00
+[task3] data quality: {'duplicated_timestamps': 1, 'missing_timestamps': 9, 'sentinel_counts': {'wv (m/s)': 1, 'max. PAR (µmol/m²/s)': 10, 'CO2 (ppm)': 34}}
+[task3] windows: train 18337, val 2619, test 5240
+[task3] test period: 2020-05-25 12:50:00 ~ 2020-07-01 00:00:00
+C:\Users\jiadinglele\AppData\Local\Doubao\User Data\sandbox_runtime\bases\443d029cf52a32ab98529bf54f395ce1\python\Lib\site-packages\sklearn\linear_model\_ridge.py:230: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.3286414635160781e-08.
+  return linalg.solve(A, b, assume_a="pos", overwrite_a=overwrite_a)
+C:\Users\jiadinglele\AppData\Local\Doubao\User Data\sandbox_runtime\bases\443d029cf52a32ab98529bf54f395ce1\python\Lib\site-packages\torch\nn\modules\transformer.py:392: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+
+[task3] test metrics
+  Persistence  RMSE=3.3840 MAE=1.8658 R2=0.97756 MAPE=0.4236% red=0.0%
+  Ridge        RMSE=3.2667 MAE=1.8363 R2=0.97909 MAPE=0.4177% red=3.5%
+  LightGBM     RMSE=3.2026 MAE=1.7549 R2=0.97990 MAPE=0.3979% red=5.4%
+  MLP          RMSE=3.2570 MAE=1.7897 R2=0.97922 MAPE=0.4059% red=3.8%
+  CNN1D        RMSE=3.2700 MAE=1.7900 R2=0.97905 MAPE=0.4051% red=3.4%
+  LSTM         RMSE=3.3389 MAE=1.8549 R2=0.97816 MAPE=0.4198% red=1.3%
+  Transformer  RMSE=3.2804 MAE=1.8079 R2=0.97892 MAPE=0.4100% red=3.1%
+  Ensemble     RMSE=3.2099 MAE=1.7603 R2=0.97981 MAPE=0.3985% red=5.1%
+[task3] ablation: {'Ridge-CO2only': {'RMSE': 3.2932686805725098, 'MAE': 1.7995284795761108, 'R2': 0.9787505395929418, 'MAPE': 0.4085983633995056}} {'LightGBM-CO2only': {'RMSE': 3.2796998519645406, 'MAE': 1.78766857617108, 'R2': 0.978925280772596, 'MAPE': 0.4051754849508796}} {'LSTM-CO2only': {'RMSE': 3.32254958152771, 'MAE': 1.8147250413894653, 'R2': 0.9783709959002154, 'MAPE': 0.41051799058914185}}
+[task3] ensemble weights: {'Ridge': 0.0, 'LightGBM': 0.7498394285360797, 'MLP': 0.0, 'CNN1D': 0.06388185895616925, 'LSTM': 0.24123433583048937, 'Transformer': 0.2812523440259433}
+[task3] timings: {'Ridge': 0.2, 'LightGBM': 0.9, 'MLP': 8.9, 'CNN1D': 9.4, 'LSTM': 11.9, 'LSTM-CO2only': 29.8, 'Transformer': 67.4}
+[task3] done; figures -> C:\Users\jiadinglele\Doubao\chats\2026-12-25\new-chat-1\DM2026\results\figures\task3

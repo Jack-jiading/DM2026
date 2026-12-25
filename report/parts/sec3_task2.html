@@ -1,0 +1,182 @@
+<h1 class="sec">3　任务二：图像异常检测</h1>
+
+<h2 class="sub">3.1　问题描述与定义</h2>
+
+<p>任务二提供 hazelnut（榛子）与 zipper（拉链）两个类别的工业表面图像，分辨率为 1024×1024 PNG：hazelnut 为三通道 RGB，zipper 为单通道灰度（读取时复制为三通道）。每个类别训练集含 <b>200 张正常（good）+ 50 张异常（bad）</b>，测试集为 hazelnut 55 张、zipper 47 张；测试集标签存于 <code>image_anomaly_labels.json</code>（键为 <code>类别/test/文件名</code>），仅用于最终评估。统计见表 {{tab:t2-data}}，示例见 图 {{fig:t2-samples}}。数据形态与 MVTec AD<sup>[30]</sup> 一致：异常是物体表面的<b>局部微小缺陷</b>（裂纹、划痕、变形、缺损、异物、缺齿等），正常样本之间也存在自然的外观波动。</p>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:t2-data}}　异常检测数据集的划分与标签<span class="en">Table {{tab:t2-data}}　Split and labels of the anomaly-detection dataset</span></div>
+<table class="capt">
+<thead><tr><th class="l">类别</th><th>分辨率 / 通道</th><th>训练正常</th><th>训练异常</th><th>测试正常</th><th>测试异常</th><th>训练异常比例</th></tr></thead>
+<tbody>
+<tr><td class="l">hazelnut</td><td>1024×1024 / RGB</td><td>200</td><td>50</td><td>40</td><td>15</td><td>20%</td></tr>
+<tr><td class="l">zipper</td><td>1024×1024 / 灰度</td><td>200</td><td>50</td><td>32</td><td>15</td><td>20%</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：测试集异常比例（hazelnut 15/55 = 27.3%，zipper 15/47 = 31.9%）高于训练集，因此 AUPRC 的随机基线约为 0.27 / 0.32，不同于 0.5 的 AUROC 基线。</p>
+</div>
+
+<figure>
+<img src="../results/figures/task2/fig_samples.png" alt="Task2 samples">
+<figcaption><span class="cap-hd">图 {{fig:t2-samples}}　</span>hazelnut 与 zipper 的样本示例（上行：训练集正常样本；下行：训练集异常样本）。<span class="cap-en">Fig. {{fig:t2-samples}}　Example images of the two categories (top: normal; bottom: anomalous).</span></figcaption>
+</figure>
+
+<p><b>形式化描述。</b>设图像空间 <i>X</i>、标签 <i>y</i> ∈ {0 (正常), 1 (异常)}。异常检测的目标是学习一个打分函数 <i>s</i>: <i>X</i> → ℝ，使异常样本的分数系统性地高于正常样本；再由阈值 <i>τ</i> 得到判别 <i>ŷ</i> = 𝟙[<i>s</i>(<i>x</i>) &gt; <i>τ</i>]。依据训练时可用的信息，本文考察两种设定<sup>[3,29]</sup>：</p>
+<ul>
+<li><b>无监督（单类）设定</b>：只使用训练集中 200 张正常图像 <i>D</i><sub>good</sub> 估计"正常性"模型 <i>p</i>(<i>x</i>)，分数取负对数似然、到正常样本的距离或重构误差；异常标签仅在评估时使用。阈值定为 <i>D</i><sub>good</sub> 上分数的 95% 分位数（使正常样本的名义误报率为 5%）。</li>
+<li><b>有监督设定</b>：使用全部 250 张带标签图像 <i>D</i> = <i>D</i><sub>good</sub> ∪ <i>D</i><sub>bad</sub>（1:4 不平衡）训练二分类器，分数取预测的异常概率，阈值 0.5。</li>
+</ul>
+
+<p><b>评价指标。</b>测试集规模很小（55 / 47 张，阳性各 15 张），单点的 F1 受阈值影响大，因此以<b>阈值无关</b>的 AUROC（ROC 曲线下面积）与 AUPRC（PR 曲线下面积，即平均精确率）为主指标，并辅以 <b>TPR@FPR5%</b>（误报率控制在 5% 时能抓到的异常比例，对应工业质检中"误杀正常品有成本上限"的设定）与固定阈值下的 <b>F1</b>、精确率、召回率。AUROC 的 95% 置信区间用 1000 次 bootstrap 重采样估计。两类取宏平均（macro）作为总体指标，同时报告各类数值以避免"一类好、一类差"被平均掩盖。</p>
+
+<p><b>难点与设计动机。</b>(i) 缺陷面积通常只占图像的很小一部分，全局平均池化容易把局部信号"稀释"掉，因此需要<b>局部（patch 级）表示</b>与<b>全局语义表示</b>互为补充；(ii) 每类只有 250 张训练图像，从零训练大网络会严重过拟合，因此优先使用<b>冻结的预训练表示 + 轻量模型</b>，端到端微调只选轻量的 ResNet18 并配合强增强；(iii) 有监督与无监督各有盲区：无监督不需要异常样本、对未知缺陷更稳健，有监督能直接学到"缺陷长什么样"但对训练集中没出现过的缺陷类型可能无效。为此本文同时实现两大类方法，并用<b>分数级融合</b>把两者的互补性显式建模。</p>
+
+<h2 class="sub">3.2　图像特征处理</h2>
+
+<h3 class="subsub">(1) 预处理与数据增强</h3>
+<p>所有图像统一缩放到 224×224 并转为 RGB（灰度 zipper 复制三通道），按 ImageNet 均值 (0.485, 0.456, 0.406) 与标准差 (0.229, 0.224, 0.225) 标准化。评估与特征提取使用确定性的 <code>Resize(224)</code>（双线性）以保持同一图像多次前向的结果一致；只有端到端微调的训练阶段使用在线随机增强：<code>Resize(256)</code> → <code>RandomResizedCrop(224, scale=(0.65, 1.0), ratio=(0.85, 1.18))</code> → 水平翻转 → 随机旋转 ±15° → <code>ColorJitter(0.2, 0.2, 0.15, 0.02)</code>。裁剪尺度下界 0.65 保证缺陷区域不会总被裁掉；不做垂直翻转（拉链与榛子的缺陷形态与方向有关，过度增强可能把缺陷变成"正常"）。</p>
+
+<h3 class="subsub">(2) 全局冻结嵌入（4 个主干）</h3>
+<p>沿用任务一的结论——ImageNet 有监督特征与 DINOv2 自监督特征都具有很强的类别语义——本文用 4 个在 224×224 输入上冻结的公开预训练主干提取<b>图像级全局向量</b>（最后一层分类头替换为恒等映射）：</p>
+<ul>
+<li><b>ResNet50</b><sup>[19]</sup>（IMAGENET1K_V2）：全局平均池化后的 2048 维；</li>
+<li><b>ResNet50-L34</b>（res_multi）：把 layer3（1024 维）与 layer4（2048 维）的池化向量拼接为 3072 维，使中层纹理与高层语义同时进入特征；</li>
+<li><b>ConvNeXt-Tiny</b><sup>[20]</sup>（IMAGENET1K_V1）：768 维，现代卷积结构；</li>
+<li><b>DINOv2 ViT-S/14</b><sup>[21]</sup>（<code>vit_small_patch14_dinov2.lvd142m</code>，输入 224×224）：384 维自监督特征，不依赖 ImageNet 标签，对"外观异常"更敏感。</li>
+</ul>
+<p>4 个主干的嵌入对每个类别分别提取并缓存（<code>results/task2/features/global_{backbone}_{cat}.npz</code>，约 250+55 行），供 kNN、Mahalanobis 与线性探针共享。</p>
+
+<h3 class="subsub">(3) 局部 patch 特征（PaDiM 用）</h3>
+<p>针对"缺陷面积小"的特点，按 PaDiM<sup>[23]</sup> 的方式构造空间对齐的局部特征：取冻结 ResNet50 的 layer2 输出（512 通道，28×28）与 layer3 输出（1024 通道，14×14，双线性上采样到 28×28），在通道维拼接为 1536 维、共 28×28 = 784 个空间位置的特征。为控制参数量（784 × 100 维均值/协方差内存约 300 MB），固定随机种子在 1536 维中无放回抽取 100 维。每张图像得到 784×100 的 patch 矩阵（<code>patch_{cat}.npz</code>）。这种"同一空间位置跨图像比对"的表示是能输出像素级异常热力图的关键，后文图 {{fig:t2-padim}} 展示了它所定位的缺陷区域。</p>
+
+<h3 class="subsub">(4) 标准化与距离度量</h3>
+<p>不同模型对特征做不同的预处理。kNN 使用 L2 归一化后的余弦距离（消除模长差异）；全局 Mahalanobis 先做保留 95% 方差的 PCA，再用 Ledoit–Wolf 收缩估计协方差<sup>[25]</sup>——在 384–3072 维、样本仅 200 的情况下，样本协方差矩阵严重病态甚至奇异，收缩估计把协方差向单位阵方向收缩，是稳定的必要条件；线性探针前接 <code>StandardScaler</code>（零均值单位方差），并因类别不平衡（1:4）使用 <code>class_weight="balanced"</code>。</p>
+
+<h2 class="sub">3.3　异常检测模型与设计思想</h2>
+
+<p>本文把可行性不同的三类模型放在同一个测试协议下比较：<b>(A) 无监督</b>（只用 200 张正常图）、<b>(B) 有监督</b>（用 250 张带标签图）、<b>(C) 融合</b>。模型清单与设计要点见表 {{tab:t2-models}}。</p>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:t2-models}}　实现的异常检测模型及其设计思想<span class="en">Table {{tab:t2-models}}　Implemented anomaly detectors and their design rationale</span></div>
+<table class="capt">
+<thead><tr><th class="l">方法</th><th class="l">设定</th><th class="l">打分函数 / 训练方式</th><th class="l">设计思想与文献</th></tr></thead>
+<tbody>
+<tr><td class="l">kNN[·]（4 主干）</td><td class="l">无监督</td><td class="l">到 200 张正常图的 5 近邻平均余弦距离</td><td class="l">非参数密度估计；训练分布近旁距离小，无需假设<sup>[3]</sup></td></tr>
+<tr><td class="l">Maha[·]（4 主干）</td><td class="l">无监督</td><td class="l">PCA(95%) + Ledoit–Wolf 协方差的马氏距离</td><td class="l">单峰高斯模型，显式建模特征间的相关结构<sup>[24,25]</sup></td></tr>
+<tr><td class="l">PaDiM</td><td class="l">无监督</td><td class="l">每个空间位置一个 100 维高斯，取最大位置马氏距离</td><td class="l">局部+空间对齐；小缺陷在全局池化后被稀释，局部建模可保留<sup>[23]</sup></td></tr>
+<tr><td class="l">LinProbe[·]（4 主干）</td><td class="l">有监督</td><td class="l">标准化特征 + 类别平衡逻辑回归，C 由内层 3 折 CV 选</td><td class="l">冻结特征上线性可分的程度；强正则防过拟合<sup>[26,32]</sup></td></tr>
+<tr><td class="l">FT-ResNet18</td><td class="l">有监督</td><td class="l">ImageNet 初始化 ResNet18，替换 fc 为 1 维 logit 微调 12 epoch</td><td class="l">端到端学习缺陷的判别性局部特征；轻量网络 + 强增强适合 250 张图</td></tr>
+<tr><td class="l">Hybrid（融合）</td><td class="l">有监督 + 无监督</td><td class="l"><i>s</i> = <i>α</i>·<i>p</i><sub>FT</sub> + (1 − <i>α</i>)·<i>F</i><sub>good</sub>(<i>s</i><sub>unsup</sub>))</td><td class="l">有监督学"缺陷模式"，无监督学"偏离正常"；用正常样本经验分布把无量纲的异常分数校准到 [0,1] 同尺度</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 class="subsub">(1) 无监督：从"近邻"到"位置对齐的局部高斯"</h3>
+<p>三个无监督检测器依次对应三种正常性假设。<b>kNN</b>（<i>k</i> = 5）不给正常数据任何参数化假设：异常分数为查询图像到正常集 5 个最近邻的平均余弦距离；正常样本在嵌入空间中位于正常云团内部，距离小，缺陷样本偏离云团，距离大。<b>全局 Mahalanobis</b> 用一个高斯 <i>N</i>(<b class="v">μ</b>, <b>Σ</b>) 描述正常特征云，分数 <i>d</i>(<i>x</i>) = √[(<i>x</i> − <b class="v">μ</b>)<sup>⊤</sup><b>Σ</b><sup>−1</sup>(<i>x</i> − <b class="v">μ</b>)]。全维（最高 3072 维）协方差在 200 个样本下不可逆，故先 PCA 保留 95% 方差，再用 Ledoit–Wolf 收缩估计。<b>PaDiM</b><sup>[23]</sup> 是本文唯一的局部模型：对 784 个空间位置分别独立估计均值 <b class="v">μ</b><sub><i>p</i></sub> 与协方差 <b>Σ</b><sub><i>p</i></sub>（对 100 维特征加 0.01 的对角正则 <i>ε</i><b>I</b> 并求逆得精度矩阵），得到 28×28 的异常图 <i>M</i>(<i>p</i>) = √[<i>f</i>(<i>x</i>)<sub><i>p</i></sub> − <b class="v">μ</b><sub><i>p</i></sub>]<sup>⊤</sup><b>Σ</b><sub><i>p</i></sub><sup>−1</sup>[<i>f</i>(<i>x</i>)<sub><i>p</i></sub> − <b class="v">μ</b><sub><i>p</i></sub>]，图像级分数取 <i>s</i>(<i>x</i>) = max<sub><i>p</i></sub> <i>M</i>(<i>p</i>)。"取最大而非平均"与缺陷局部性一致：只要有一个位置远离正常，（就）判为异常。</p>
+
+<h3 class="subsub">(2) 有监督：线性探针与微调 ResNet18</h3>
+<p><b>线性探针</b>在四个冻结主干上训练 L2 正则逻辑回归 <i>p</i>(<i>y</i>=1|<i>x</i>) = <i>σ</i>(<b class="v">w</b><sup>⊤</sup><i>x</i> + <i>b</i>)。正则系数 <i>C</i> ∈ {0.001, 0.01, 0.1, 1, 10} 由训练折内部 3 折 CV 的 AUROC 选择（每个外层折与最终模型各自独立选择，避免测试信息泄露）。它的意义是度量"冻结特征中是否已经线性编码了异常信息"：若线性探针与微调差距很小，说明预训练表示足够好。<b>FT-ResNet18</b> 用 ImageNet 权重初始化 ResNet18<sup>[19]</sup>，将 fc 层换为 1 维输出，损失为带类别权重的二元交叉熵 BCEWithLogits(<i>pos_weight</i> = <i>n</i><sub>neg</sub>/<i>n</i><sub>pos</sub> = 800/200 = 4)，以平衡 1:4 的不平衡；优化器 AdamW（<i>lr</i> = 1×10<sup>−4</sup>，<i>weight decay</i> = 1×10<sup>−4</sup>，余弦退火 12 个 epoch），批大小 16（200 个训练样本 → 每 epoch 13 步），梯度范数裁剪 5.0。小学习率是为了在 250 张图上防止预训练特征被破坏。</p>
+
+<h3 class="subsub">(3) 融合：把有监督概率与无监督分位数放到同一尺度</h3>
+<p>无监督分数（余弦距离、马氏距离）没有统一量纲，不能与 <i>p</i><sub>FT</sub> ∈ (0,1) 直接加权。本文用正常参考分数的<b>经验分布函数</b>做单调变换：<i>F</i><sub>good</sub>(<i>s</i>) = (1/|<i>G</i>|) Σ<sub><i>g</i>∈<i>G</i></sub> 𝟙[<i>g</i> ≤ <i>s</i>]，其中 <i>G</i> 为正常样本的参考分数集（kNN 用留一法分数，其余用 OOF 正常分数）。这样无监督分数被映射为"在正常分布中的分位"，正常样本上近似均匀分布于 [0,1]，异常样本则接近 1。融合分数为</p>
+<div class="eq"><i>s</i><sub>fuse</sub>(<i>x</i>) = <i>α</i> · <i>p</i><sub>FT</sub>(<i>x</i>) + (1 − <i>α</i>) · <i>F</i><sub>good</sub>(<i>s</i><sub>unsup</sub>(<i>x</i>))。<span class="no">(3)</span></div>
+<p>每个类别的最优无监督成员按 CV 的 OOF AUROC 选出；融合权重 <i>α</i> ∈ {0, 0.25, 0.5, 0.75, 1} 按两类平均的 OOF AUROC 选择。整个选择过程只用训练集的交叉验证结果。</p>
+
+<h3 class="subsub">(4) 评估协议：把模型选择锁在交叉验证之内</h3>
+<p>测试集只有 55 / 47 张，任何一次"在测试集上比较方法"都会让结果过于乐观。因此本文采用严格的嵌套协议：在每类的 250 张训练图上做 <b>5 折分层交叉验证</b>（<code>random_state=42</code>），每折 200 张训练、50 张验证（正常 40 + 异常 10）。无监督模型只用训练折中的正常样本拟合（每折 160 张），有监督模型用训练折的 200 张（160 正 + 40 异）训练；验证折的分数拼接成 250 维 OOF 分数向量，用于全部模型选择（线性探针的 <i>C</i>、最优无监督成员、融合权重 <i>α</i>）以及报告 CV 指标。最终模型在全部 250 张上重新拟合（或微调）后对测试集<b>只打一次分</b>，测试指标一次得出。该协议保证 CV 指标与测试指标相互独立，二者差距可以视为泛化间隙的直接度量。</p>
+
+<h2 class="sub">3.4　实验结果与分析</h2>
+
+<h3 class="subsub">3.4.1　交叉验证与测试集上的总体结果</h3>
+
+<p>表 {{tab:t2-main}} 汇总了全部 15 个模型在 5 折交叉验证（OOF，训练集 250 张/类）与留出测试集（55 / 47 张）上的宏平均结果及各类别的测试 AUROC，图 {{fig:t2-compare}} 为对应的条形图，图 {{fig:t2-rocpr}} 给出了 5 个代表性方法的 ROC 与 PR 曲线。表中测试指标均由在全部 250 张训练图上重新拟合、对测试集只打分一次的模型给出。</p>
+
+<div class="tabwrap span-all">
+<div class="tabcap">表 {{tab:t2-main}}　15 个异常检测模型的交叉验证（OOF）与测试集结果（两类宏平均，另有各类测试 AUROC）<span class="en">Table {{tab:t2-main}}　Five-fold CV (OOF) and held-out test results of the 15 detectors (macro average; per-category test AUROC also shown)</span></div>
+<table class="capt" style="font-size:8.1pt">
+<thead><tr><th class="l">方法</th><th>设定</th><th>CV AUROC</th><th>测试 AUROC</th><th>hazelnut AUROC</th><th>zipper AUROC</th><th>测试 AUPRC</th><th>测试 F1</th><th>TPR@FPR5%</th></tr></thead>
+<tbody>
+<tr class="sub"><td colspan="9">有监督（200 正常 + 50 异常）与融合</td></tr>
+<tr><td class="l"><b>FT-ResNet18</b></td><td>有监督</td><td>0.9992</td><td class="best">1.0000</td><td>1.0000</td><td>1.0000</td><td class="best">1.0000</td><td class="best">1.000</td><td class="best">1.000</td></tr>
+<tr><td class="l">Hybrid(fused), <i>α</i>=1.0</td><td>融合</td><td>0.9992</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>1.000</td><td>1.000</td></tr>
+<tr><td class="l">LinProbe[dinov2_vits14]</td><td>有监督</td><td>0.9982</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>0.983</td><td>1.000</td></tr>
+<tr><td class="l">LinProbe[convnext_tiny]</td><td>有监督</td><td>0.9929</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>0.983</td><td>1.000</td></tr>
+<tr><td class="l">LinProbe[res_multi]</td><td>有监督</td><td>0.9876</td><td>0.9983</td><td>0.9967</td><td>1.0000</td><td>0.9961</td><td>0.983</td><td>1.000</td></tr>
+<tr><td class="l">LinProbe[resnet50]</td><td>有监督</td><td>0.9704</td><td>0.9746</td><td>0.9533</td><td>0.9958</td><td>0.9744</td><td>0.947</td><td>0.933</td></tr>
+<tr class="sub"><td colspan="9">无监督（仅 200 张正常图像）</td></tr>
+<tr><td class="l">kNN[convnext_tiny]</td><td>无监督</td><td>0.9579</td><td>0.9554</td><td>0.9817</td><td>0.9292</td><td>0.9202</td><td>0.820</td><td>0.833</td></tr>
+<tr><td class="l">Maha[convnext_tiny]</td><td>无监督</td><td>0.9414</td><td>0.9490</td><td>0.9583</td><td>0.9396</td><td>0.9142</td><td>0.873</td><td>0.800</td></tr>
+<tr><td class="l">kNN[dinov2_vits14]</td><td>无监督</td><td>0.9055</td><td>0.9417</td><td>0.9167</td><td>0.9667</td><td>0.9026</td><td>0.729</td><td>0.733</td></tr>
+<tr><td class="l">Maha[dinov2_vits14]</td><td>无监督</td><td>0.8962</td><td>0.9413</td><td>0.9283</td><td>0.9542</td><td>0.9121</td><td>0.850</td><td>0.800</td></tr>
+<tr><td class="l">Maha[res_multi]</td><td>无监督</td><td>0.8911</td><td>0.9279</td><td>0.9267</td><td>0.9292</td><td>0.8546</td><td>0.778</td><td>0.600</td></tr>
+<tr><td class="l">Maha[resnet50]</td><td>无监督</td><td>0.8802</td><td>0.9256</td><td>0.9367</td><td>0.9146</td><td>0.8464</td><td>0.716</td><td>0.567</td></tr>
+<tr><td class="l">kNN[res_multi]</td><td>无监督</td><td>0.9188</td><td>0.9254</td><td>0.9467</td><td>0.9042</td><td>0.8714</td><td>0.777</td><td>0.733</td></tr>
+<tr><td class="l">kNN[resnet50]</td><td>无监督</td><td>0.9276</td><td>0.9165</td><td>0.9517</td><td>0.8813</td><td>0.8708</td><td>0.764</td><td>0.633</td></tr>
+<tr><td class="l">PaDiM（patch 级）</td><td>无监督</td><td>0.8854</td><td>0.8625</td><td>0.9083</td><td>0.8167</td><td>0.7587</td><td>0.488</td><td>0.500</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：按测试 AUROC 降序排列。CV AUROC 为 5 折 OOF 分数的 AUROC；F1、精确率、召回率取各方法固定阈值（有监督为 0.5；无监督为正常参考分数的 95% 分位数）下的值，TPR@FPR5% 为 ROC 上 FPR = 0.05 处的 TPR 插值。测试集阳性：hazelnut 15/55，zipper 15/47。Hybrid 在 CV 选择的 <i>α</i> = 1 时数值上等于 FT-ResNet18。</p>
+</div>
+
+<figure class="wide">
+<img src="../results/figures/task2/fig_method_comparison.png" alt="Method comparison">
+<figcaption><span class="cap-hd">图 {{fig:t2-compare}}　15 个模型的（a）5 折交叉验证 AUROC / F1 与（b）测试集 AUROC / AUPRC（两类宏平均）。<span class="cap-en">Fig. {{fig:t2-compare}}　(a) 5-fold CV AUROC/F1 and (b) held-out test AUROC/AUPRC of the 15 detectors (macro over categories).</span></figcaption>
+</figure>
+
+<p><b>(1) 无监督方法：预训练主干的选择比检测器形式更重要。</b>在 4 个冻结主干上，kNN 与全局 Mahalanobis 的测试宏平均 AUROC 位于 0.917–0.955 之间，最好的是 <b>kNN[convnext_tiny]（0.9554；hazelnut 0.9817，zipper 0.9292）</b>，其次 Maha[convnext_tiny]（0.9490）。三点观察：① <b>ConvNeXt-Tiny 与 DINOv2 明显优于 ResNet50</b>（kNN：0.9554、0.9417 对 0.9165），说明在现代预训练特征上"正常云团"更紧致，而 ResNet50 的 ImageNet 类别语义对细粒度表面缺陷并不敏感；② <b>DINOv2 的强弱随类别反转</b>：它在 zipper 上最好（kNN 0.9667，CV 0.9714），在 hazelnut 上却偏弱（0.9167，CV 0.8395）——自监督特征对拉链这种强结构纹理的编码很好，但榛子的表面颜色/裂纹变化可能落在其不变性设计的"盲区"；③ <b>参数化高斯（Maha）与非参数 kNN 基本打平</b>（三对主干差值均在 ±0.01 内），说明在好的嵌入中正常样本近似单峰，任务难点不在密度估计器的选择。<b>PaDiM 在本文设置下表现最低</b>（0.8625，F1 仅 0.488，测试召回 0.40 / 0.33）。原因有三个方面：patch 特征取自 ResNet50 的 layer2/layer3 且随机抽取 100 维，丢失了部分判别通道；对 784 个位置各估计 100×100 协方差，200 张正常图不足以稳定估计精度矩阵；阈值由 OOF 正常分数的 95% 分位数确定，而正常图的异常图本身噪声较大（图 {{fig:t2-padim}} 下行），导致阈值偏高、漏检多（最优阈值下的 oracle F1 可达 0.80 / 0.70）。它换取的是像素级定位能力，这一点在 3.4.4 节讨论。</p>
+
+<p><b>(2) 有监督方法：冻结特征已足够线性可分，微调进一步提升。</b>4 个线性探针全部超过 0.974，ConvNeXt-Tiny 与 DINOv2 两个主干的线性探针在两类上测试 AUROC 均达 1.000。这说明在这两个类别中"异常"在预训练嵌入空间中<b>几乎是线性可分的</b>。端到端微调的 <b>FT-ResNet18 取得了整个实验组唯一在所有指标上都满分的结果</b>（两类 15/15 个异常、0 个误报，AUROC = AUPRC = 1.000，F1 = 1.000），其 CV AUROC 0.9992 也是全表最高。微调相对线性探针的优势体现在交叉验证上：CV AUROC 0.9992 对 0.9982（DINOv2）/ 0.9929（ConvNeXt），CV F1 0.980 对 0.964 / 0.919——微调把 OOF 的错误从"各 1–4 个"降到了"hazelnut 1 个误报、zipper 3 个漏检"。考虑到每类只有 50 张异常图，线性探针与微调的差距（< 0.01 AUROC）已接近数据可分辨的上限。</p>
+
+<p><b>(3) 融合结果及其解释：<i>α</i> = 1.0 意味着监督信号已完全覆盖无监督信号。</b>按 CV 规则：每个类别先选 OOF AUROC 最高的无监督成员（hazelnut → kNN[convnext_tiny]，CV 0.9675；zipper → kNN[dinov2_vits14]，CV 0.9714，两者组合的"纯无监督"宏平均 CV AUROC 为 0.9695），再在 <i>α</i> ∈ {0, 0.25, 0.5, 0.75, 1} 上选择融合权重。结果为 <b><i>α</i> = 1.0（CV AUROC 0.9992）</b>，即最优融合退化为纯微调模型，表 {{tab:t2-main}} 中 Hybrid 与 FT-ResNet18 数值相同。这并不说明融合设计无效，而是说明在本数据上：当每类有 50 张带标签异常图、且微调模型的 OOF 排序已接近完美（0.9992）时，无监督分位数在排序上提供不了额外信息，任何 <i>α</i> &lt; 1 都只会把部分权重分给较弱的信号。融合的价值体现在异常样本稀缺或缺陷类型开放的情形——这正是拓展一（第 6 章）讨论"单类设定"的原因。</p>
+
+<h3 class="subsub">3.4.2　交叉验证与测试的一致性</h3>
+
+<p>比较表 {{tab:t2-main}} 的 CV AUROC 与测试 AUROC 列：6 个有监督/融合方法的差值在 +0.0008 到 +0.011 之间（最大为 LinProbe[res_multi] 的 +0.011）；无监督方法的分歧稍大——基于 DINOv2 的 kNN/Maha 以及 Maha[resnet50] 四种组合的测试值比 CV 高 0.036–0.045（说明这些方法在测试集的 zipper 子集上偏容易），kNN[resnet50] 低 0.011，PaDiM 低 0.023（0.8854 → 0.8625）。CV 与测试的排名高度一致：两边的前四名相同（FT-ResNet18、Hybrid、LinProbe[dinov2_vits14]、LinProbe[convnext_tiny]），PaDiM 在两边都垫底。没有任何方法出现"CV 很高、测试大幅下降"的过拟合迹象，说明协议——全部选择都在 OOF 上完成、测试只打一次分——是有效的。</p>
+
+<figure class="wide">
+<img src="../results/figures/task2/fig_roc_pr.png" alt="ROC and PR curves">
+<figcaption><span class="cap-hd">图 {{fig:t2-rocpr}}　测试集上 5 个代表性方法的 ROC（上）与 PR（下）曲线：论文图注中 AUROC/AUPRC 标于括号内，PR 图中的水平虚线为随机基线（阳性率）。FT-ResNet18 与 Hybrid(<i>α</i>=1) 的曲线完全重合（红线被紫线覆盖）。<span class="cap-en">Fig. {{fig:t2-rocpr}}　Test ROC (top) and PR (bottom) curves of five representative methods; FT-ResNet18 and Hybrid overlap because alpha = 1.</span></figcaption>
+</figure>
+
+<p>图 {{fig:t2-rocpr}} 中：FT-ResNet18/Hybrid 的 ROC 紧贴左上角（AUROC 1.000），PR 曲线为矩形（AUPRC 1.000）；LinProbe[resnet50] 次之（hazelnut 0.953，zipper 0.996）；kNN[resnet50] 与 PaDiM 在 zipper 上明显落后，PR 曲线在中段就下降到 0.5–0.8，说明一旦要求较高召回率就会出现较多误报。PR 曲线比 ROC 更能区分方法，因为测试集阳性率约 0.27–0.32，随机基线远高于 0.5。</p>
+
+<h3 class="subsub">3.4.3　分数分布、阈值与置信区间</h3>
+
+<figure>
+<img src="../results/figures/task2/fig_score_distribution.png" alt="Score distribution">
+<figcaption><span class="cap-hd">图 {{fig:t2-score}}　测试集上融合分数（<i>α</i>=1，即微调 ResNet18 的异常概率）的分布：绿色为正常，红色为异常，虚线为阈值 0.5。<span class="cap-en">Fig. {{fig:t2-score}}　Distribution of the fused anomaly score on the test set (green: normal; red: anomalous; dashed: threshold 0.5).</span></figcaption>
+</figure>
+
+<p>图 {{fig:t2-score}} 显示微调模型的分数呈"两极分布"：hazelnut 全部 40 个正常样本的分数 ≤ 0.0855，15 个异常样本 ≥ 0.9913，间隔 0.906；zipper 正常样本 ≤ 0.3022，异常样本 ≥ 0.9150，间隔 0.613。阈值 0.5 落在两类间隔之内（hazelnut 距正常最高分 0.41、距异常最低分 0.49；zipper 距正常最高分 0.20、距异常最低分 0.42），因此在测试集上 0 错误，且有一定容错余量。OOF 上的分布同样清晰但并非完全分离：hazelnut 有 1 个正常样本 OOF 分数 0.613（被误报），而 50 个异常全部 ≥ 0.9306；zipper 无正常样本超过 0.5，但有 3 个异常分数低于 0.5（最低 0.051）——与"微调模型在 zipper 上召回 0.94"一致，3 个漏检就是这 3 个分数。至于无监督方法，其阈值取正常参考分数的 95% 分位数，名义 FPR 为 5%；在测试集上 kNN[convnext_tiny] 的实际误报为 hazelnut 2/40 = 5.0%、zipper 4/32 = 12.5%，PaDiM 为 2/40、2/32，实际 FPR 与名义值的偏差反映了 OOF 正常分数与测试正常分数之间的分布漂移与 40 样本量级的随机波动。</p>
+
+<p><b>置信区间。</b>对测试 AUROC 做 1000 次 bootstrap：满分方法的 95% CI 退化为 [1.000, 1.000]（所有重采样均无错分）；非满分方法明显更宽，例如 kNN[convnext_tiny] hazelnut 0.9817 的 CI 为 [0.940, 1.000]、PaDiM hazelnut 0.9083 为 [0.801, 0.983]。这提醒读者：测试集仅 55 / 47 张，不同方法之间 0.01–0.03 的 AUROC 差异在统计上并不显著，结论应依赖"排名 + CV 一致性"而非小数点后第三位。</p>
+
+<h3 class="subsub">3.4.4　可视化解释：Grad-CAM 与 PaDiM 异常图</h3>
+
+<figure class="wide">
+<img src="../results/figures/task2/fig_gradcam.png" alt="Grad-CAM">
+<figcaption><span class="cap-hd">图 {{fig:t2-gradcam}}　微调 ResNet18 的 Grad-CAM：每类取测试集中预测最"异常"的一个异常样本（上行）与最"正常"的一个正常样本（下行），左为原图与预测概率，右为 Grad-CAM 叠加图（目标层为 layer4 最后一个 Bottleneck）。<span class="cap-en">Fig. {{fig:t2-gradcam}}　Grad-CAM of the fine-tuned ResNet18 on the most anomalous test image (top) and the most normal test image (bottom) of each category.</span></figcaption>
+</figure>
+
+<p>图 {{fig:t2-gradcam}} 对微调模型的判断依据做了定性检查。hazelnut 测试样本 #46 是一颗外壳有纵向裂纹的榛子（<i>p</i> = 1.00），Grad-CAM 的高响应集中在图像中央、恰与裂纹重合；zipper 测试样本 #10 在拉链齿列上部有明显的缺齿/变形（<i>p</i> = 1.00），响应峰值也落在拉链上部的缺齿处。正常样本一侧，hazelnut #29（<i>p</i> = 0.00）的激活图几乎全为零，zipper #5（<i>p</i> = 0.01）只有均匀的低响应，没有集中在某一局部。这两组例子说明模型学到的是"缺陷所在位置"，而不是背景或全局颜色等捷径特征。</p>
+
+<figure class="wide">
+<img src="../results/figures/task2/fig_padim_maps.png" alt="PaDiM maps">
+<figcaption><span class="cap-hd">图 {{fig:t2-padim}}　PaDiM 的像素级异常图（28×28，inferno 色标叠加）：每类取异常分数最高的异常测试样本（上行）与分数最高的正常测试样本（下行）。<span class="cap-en">Fig. {{fig:t2-padim}}　PaDiM pixel-level anomaly maps: the highest-scoring anomalous test image (top) and the highest-scoring normal test image (bottom) of each category.</span></figcaption>
+</figure>
+
+<p>PaDiM 的热力图（图 {{fig:t2-padim}}）进一步说明了局部建模的能力与局限。hazelnut #52（壳上有大面积破口，分数 98.11）的异常图精确覆盖破口；zipper #41（左下方有脱出的线头，分数 94.93）的峰值落在左下角线头处。但正常样本 #40（21.10）与 #26（12.98）的异常图呈弥散的高响应斑块——zipper 的织物纹理在 28×28 网格上逐像素波动很大，逐位置高斯模型的方差估计难以吸收所有纹理模式，导致正常图的异常图噪声偏高、阈值被抬高，这正是 PaDiM 召回率只有 0.40 / 0.33 的原因。</p>
+
+<h3 class="subsub">3.4.5　误差分析</h3>
+
+<p><b>(1) 错误集中在"阈值位置"而非"排序错误"。</b>线性探针在测试集上只剩个别漏检：LinProbe[convnext_tiny] 在 hazelnut 上漏 1 个、LinProbe[dinov2_vits14] 在 zipper 上漏 1 个、LinProbe[res_multi] 在 hazelnut 上漏 1 个、LinProbe[resnet50] 两类各漏 1–2 个，其余全部正确。其中 LinProbe[convnext_tiny]（hazelnut）与 LinProbe[dinov2_vits14]（zipper）的漏检是<b>纯粹的阈值问题</b>：把阈值降到 0.137 / 0.461 时它们的 oracle F1 达到 1.000，说明该异常样本的分数虽然低于 0.5，但仍排在所有正常样本之上，排序本身没有错；而 LinProbe[res_multi] 在 hazelnut 上的漏检是真正的排序错误（最优阈值 0.987 时 oracle F1 仍只有 0.966）。这说明逻辑回归在 <code>class_weight="balanced"</code> 下的概率未必以 0.5 为最优分界；若改用由 OOF 正常分数确定的阈值或共形校准（第 6 章），前一类漏检可以消除。</p>
+
+<p><b>(2) 无监督方法的错误以"误报"与"阈值-尺度不匹配"为主。</b>kNN[convnext_tiny]：hazelnut 2 FP / 2 FN，zipper 4 FP / 3 FN；kNN[resnet50]：hazelnut 3 FP / 2 FN，zipper 4 FP / 5 FN。对 ConvNeXt 与 ResNet50 主干的 kNN/Maha，zipper 的 AUROC 比 hazelnut 低 0.02–0.07（DINOv2 相反，在 zipper 上更高），因为拉链的正常图像本身就包含齿列的局部不规则（缺几个齿、织物褶皱），在全局池化特征上与缺陷难以区分。PaDiM 则几乎全是漏检（hazelnut 9/15 漏，zipper 10/15 漏），属于阈值被正常图噪声抬高导致的系统性保守。</p>
+
+<p><b>(3) OOF 错误的具体形态。</b>FT-ResNet18 在 CV 中的 4 个错误为：hazelnut 1 个正常图分数 0.613（误报，典型是光照或个体纹理接近异常样本的正常图）；zipper 3 个异常图分数 0.051–0.5（漏检，典型是缺陷面积很小、对比度低的样本）。这类样本在测试集上未被再次遇到（0 错误），但提示模型在"弱缺陷"与"正常纹理波动"这两端仍有提升空间：可考虑 patch 级特征与全局特征的融合（如 PaDiM 的异常图作为额外通道）、Copy-Paste 等缺陷合成增强，或对 zipper 这类重复纹理使用结构化的对齐。</p>
+
+<p><b>(4) 综合评价。</b>若按"只用正常数据"的无监督设定，本文最好的单类是 kNN[convnext_tiny]（宏平均 AUROC 0.955，TPR@FPR5% 0.833）；若有 50 张异常样本可用，线性探针即可在 ConvNeXt/DINOv2 特征上达到 AUROC 1.000，微调 ResNet18 进一步把 F1 提到 1.000 并给出可定位的 Grad-CAM。两条路线各有适用场景，也自然过渡到任务四"完全没有异常标签"的无监督设定。</p>
+
+<h2 class="sub">3.5　小结</h2>
+
+<p>本章围绕"图像异常检测"完成了问题形式化、特征处理、模型设计与评估四部分工作。特征上同时构造了 4 个冻结主干的全局嵌入与 ResNet50 的 patch 级局部特征；模型上覆盖无监督（kNN、全局 Mahalanobis、PaDiM）、有监督（线性探针、微调 ResNet18）与分数级融合三大类，共 15 个模型；评估上采用"5 折 OOF 选模型与阈值、测试集只评估一次"的严格协议，并报告 AUROC、AUPRC、F1、TPR@FPR5% 与 bootstrap 置信区间。主要结论：① 预训练主干的选择比密度估计器的形式更重要，ConvNeXt-Tiny 与 DINOv2 的冻结特征上无监督 kNN 即达到 AUROC 0.955；② 有监督设定下冻结特征已几乎线性可分，微调 ResNet18 取得 AUROC = AUPRC = F1 = 1.000 的满分并具有正确的局部定位能力（Grad-CAM 与真实缺陷重合）；③ 分数级融合在本数据上把权重全部给了有监督模型（<i>α</i> = 1），提醒我们融合只有在信号互补时才有收益；④ PaDiM 的误差来自 patch 特征维数约简与协方差估计的方差，而不是"局部建模"这一思想本身。</p>

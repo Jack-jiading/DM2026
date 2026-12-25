@@ -1,0 +1,48 @@
+[task1] 600 images, classes: {np.str_('bottle'): np.int64(100), np.str_('cable'): np.int64(100), np.str_('leather'): np.int64(100), np.str_('pill'): np.int64(100), np.str_('tile'): np.int64(100), np.str_('transistor'): np.int64(100)}
+[task1] KMeans feature=pixel           pp=l2         dim= 3072 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.614
+[task1] KMeans feature=hand            pp=raw        dim= 1942 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.710
+[task1] KMeans feature=hand            pp=l2         dim= 1942 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.700
+[task1] KMeans feature=resnet50        pp=l2         dim= 2048 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.698
+[task1] KMeans feature=resnet50        pp=center_l2  dim= 2048 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.698
+[task1] KMeans feature=resnet50        pp=pca_white  dim=  128 ACC=0.4883 NMI=0.6439 ARI=0.3426 sil=0.029
+[task1] KMeans feature=res_multi       pp=l2         dim= 3072 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.731
+[task1] KMeans feature=res_multi       pp=center_l2  dim= 3072 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.736
+[task1] KMeans feature=res_multi       pp=pca_white  dim=  128 ACC=0.4733 NMI=0.6648 ARI=0.3571 sil=0.026
+[task1] KMeans feature=convnext_tiny   pp=l2         dim=  768 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.720
+[task1] KMeans feature=convnext_tiny   pp=center_l2  dim=  768 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.721
+[task1] KMeans feature=convnext_tiny   pp=pca_white  dim=  128 ACC=0.5117 NMI=0.6518 ARI=0.3623 sil=0.043
+[task1] KMeans feature=dinov2_vits14   pp=l2         dim=  384 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.728
+[task1] KMeans feature=dinov2_vits14   pp=center_l2  dim=  384 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.730
+[task1] KMeans feature=dinov2_vits14   pp=pca_white  dim=  128 ACC=0.3133 NMI=0.5668 ARI=0.2244 sil=0.016
+[task1] KMeans feature=res+dinov2      pp=l2         dim= 3456 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.730
+[task1] KMeans feature=res+dinov2      pp=center_l2  dim= 3456 ACC=1.0000 NMI=1.0000 ARI=1.0000 sil=0.732
+[task1] KMeans feature=res+dinov2      pp=pca_white  dim=  128 ACC=0.4950 NMI=0.6971 ARI=0.4179 sil=0.025
+[task1] main representation: dinov2_vits14 + center_l2 (ACC=1.0000, sil=0.730)
+[task1] KMeans         ACC=1.0000 NMI=1.0000 ARI=1.0000 found=6 sil=0.730
+[task1] GMM(full)      ACC=1.0000 NMI=1.0000 ARI=1.0000 found=6 sil=0.730
+[task1] Ward           ACC=1.0000 NMI=1.0000 ARI=1.0000 found=6 sil=0.730
+[task1] Spectral(RBF)  ACC=1.0000 NMI=1.0000 ARI=1.0000 found=6 sil=0.730
+[task1] DBSCAN         ACC=0.9500 NMI=0.9683 ARI=0.9546 found=7 sil=0.642
+[task1] K study:
+  K   ACC   NMI  silhouette       CH    DB         BIC
+ 2 0.333 0.558       0.277  173.239 1.857 -149692.644
+ 3 0.500 0.760       0.389  213.481 1.420 -149763.596
+ 4 0.667 0.852       0.509  297.918 1.033 -144026.803
+ 5 0.833 0.931       0.622  470.912 0.770 -139334.452
+ 6 1.000 1.000       0.730 1278.791 0.467 -132537.714
+ 7 0.923 0.969       0.653 1128.896 0.981 -121600.928
+ 8 0.910 0.953       0.648  993.535 1.177 -109814.769
+ 9 0.827 0.924       0.549  890.819 1.623  -97991.952
+10 0.762 0.899       0.446  809.764 1.922  -85845.541
+11 0.752 0.889       0.443  736.892 2.027  -73425.795
+12 0.682 0.861       0.332  679.680 2.334  -60546.984
+[task1] stability: {'KMeans': {'ACC_mean': 1.0, 'ACC_std': 0.0, 'NMI_mean': 1.0, 'NMI_std': 0.0}, 'GMM(full)': {'ACC_mean': 1.0, 'ACC_std': 0.0, 'NMI_mean': 1.0, 'NMI_std': 0.0}, 'Spectral(RBF)': {'ACC_mean': 1.0, 'ACC_std': 0.0, 'NMI_mean': 1.0, 'NMI_std': 0.0}}
+[task1] noise margin pixel          crit=0.05 curve=[1.0, 0.666, 0.323, 0.22, 0.232, 0.205, 0.201, 0.204, 0.205]
+[task1] noise margin hand           crit=0.1 curve=[1.0, 0.999, 0.836, 0.431, 0.261, 0.234, 0.218, 0.218, 0.202]
+[task1] noise margin resnet50       crit=0.15 curve=[1.0, 1.0, 1.0, 0.866, 0.304, 0.231, 0.227, 0.225, 0.209]
+[task1] noise margin res_multi      crit=0.15 curve=[1.0, 1.0, 1.0, 0.436, 0.281, 0.236, 0.229, 0.221, 0.209]
+[task1] noise margin convnext_tiny  crit=0.25 curve=[1.0, 1.0, 1.0, 1.0, 0.982, 0.448, 0.275, 0.231, 0.229]
+[task1] noise margin dinov2_vits14  crit=0.3 curve=[1.0, 1.0, 1.0, 1.0, 0.998, 0.966, 0.653, 0.32, 0.238]
+[task1] noise margin res+dinov2     crit=0.15 curve=[1.0, 1.0, 1.0, 0.392, 0.254, 0.234, 0.222, 0.218, 0.208]
+[task1] final: KMeans per-class recall: {np.str_('bottle'): 1.0, np.str_('cable'): 1.0, np.str_('leather'): 1.0, np.str_('pill'): 1.0, np.str_('tile'): 1.0, np.str_('transistor'): 1.0}
+[task1] done; figures -> C:\Users\jiadinglele\Doubao\chats\2026-12-25\new-chat-1\DM2026\results\figures\task1

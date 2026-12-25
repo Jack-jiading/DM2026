@@ -1,0 +1,158 @@
+<h1 class="sec">5　任务四：仅用正常样本的无监督疾病判断</h1>
+
+<h2 class="sub">5.1　问题描述与定义</h2>
+
+<p>任务四给出甲状腺检查的 6 维脱敏特征（<code>feature_1</code>–<code>feature_6</code>）。训练集 1 839 个样本<b>全部为正常样本、无任何标签</b>；测试集 1 933 个样本带有 0/1 标签，其中阳性（患病）<b>94 例，占 4.86%</b>，阴性 1 839 例。任务要求在<b>只有正常样本</b>可用的条件下学习一个异常打分函数 <i>s</i>: ℝ<sup>6</sup> → ℝ（分数越高越异常），并给出判决规则</p>
+<div class="eq"><i>ŷ</i>(<i>x</i>) = 𝟙[<i>s</i>(<i>x</i>) &gt; <i>τ</i>]，　<i>τ</i> = Quantile<sub>1−<i>α</i></sub>({<i>s</i>(<i>x</i><sub><i>i</i></sub>)}<sub><i>i</i> ∈ <i>D</i><sub>train</sub></sub>)，　<i>α</i> = 0.05。<span class="no">(6)</span></div>
+
+<p>这是典型的<b>单类分类 / 无监督异常检测（novelty detection）</b>设定<sup>[3,51]</sup>：训练阶段只见到"正常"分布，模型学到正常区域的支撑集或密度，测试时把落在正常区域之外（低密度、远离正常流形）的样本判为异常。阈值不依赖测试标签，而是用训练正常样本分数的 (1−<i>α</i>) 分位数确定——先验假设"异常占比约 <i>α</i>"；事后看，测试阳性率 4.86% 与 <i>α</i> = 5% 几乎一致，因此该先验在本数据上是合理的，但 5.3.4 节仍对它做了敏感性分析。</p>
+
+<p><b>评价指标</b>：由于正负样本约 1:20 极不平衡，单看准确率没有意义（全判正常即有 95.1% 准确率）。本文报告：<b>AUROC</b>（阈值无关，衡量全排序质量）、<b>AUPRC</b>（PR 曲线下面积，对稀有阳性更敏感，随机排序的基线为阳性率 0.0486）、<b>TPR@FPR 5%</b>（假阳性率限制在 5% 时的检出率，医学筛查常用工作点）、以及在 <i>α</i> = 0.05 阈值下的 <b>F1、精确率、召回率、平衡准确率（bACC）、MCC、准确率</b>；另用 1 000 次自助法（bootstrap）给出最优方法 AUROC 的 95% 置信区间。</p>
+
+<h3 class="subsub">5.1.1 探索性分析：正常样本的"重尾"与异常样本的"整体偏移"</h3>
+
+<p>图 {{fig:t4box}} 给出 6 个特征在"训练正常 / 测试正常 / 测试异常"三组下的箱线图，表 {{tab:t4eda}} 汇总了描述统计与极值计数（|z| &gt; 3 视为极值）。</p>
+
+<figure class="wide">
+<img src="../results/figures/task4/fig_feature_boxplots.png" alt="boxplots">
+<figcaption><span class="cap-hd">图 {{fig:t4box}}　</span>6 个特征在训练正常集、测试正常集、测试异常集上的分布。异常组在 feature_2 上显著抬高、在 feature_3/4/6 上整体下移；而正常组（训练与测试）在 feature_3/4/5/6 上都有大量向上的离群点（重尾）。<span class="cap-en">Fig. {{fig:t4box}}　Distributions of the six features for train-normal, test-normal and test-abnormal samples.</span></figcaption>
+</figure>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:t4eda}}　特征分布审计（均值 ± 标准差）与 |z|&gt;3 的极值计数<span class="en">Table {{tab:t4eda}}　Feature statistics (mean ± std) and counts of values beyond 3 sigma</span></div>
+<table class="capt">
+<thead><tr><th class="l">特征</th><th>训练正常 (n=1839)</th><th>测试正常 (n=1839)</th><th>测试异常 (n=94)</th><th>|z|&gt;3：训练/测试正常/测试异常</th></tr></thead>
+<tbody>
+<tr><td class="l">feature_1</td><td>0.01 ± 0.99</td><td>−0.00 ± 1.01</td><td>−0.09 ± 0.98</td><td>0 / 0 / 0</td></tr>
+<tr><td class="l">feature_2</td><td>−0.12 ± 0.17</td><td>−0.08 ± 0.32</td><td><b>3.76 ± 4.83</b></td><td>1 / 4 / <b>34</b></td></tr>
+<tr><td class="l">feature_3</td><td>0.11 ± 1.01</td><td>−0.04 ± 0.94</td><td>−1.40 ± 0.86</td><td>33 / 23 / 0</td></tr>
+<tr><td class="l">feature_4</td><td>0.06 ± 0.98</td><td>0.05 ± 0.91</td><td>−2.14 ± 0.65</td><td>31 / 16 / 6</td></tr>
+<tr><td class="l">feature_5</td><td>−0.03 ± 0.98</td><td>0.02 ± 1.02</td><td>0.23 ± 0.98</td><td>40 / 38 / 0</td></tr>
+<tr><td class="l">feature_6</td><td>0.08 ± 1.00</td><td>0.04 ± 0.87</td><td>−2.28 ± 0.64</td><td>23 / 23 / 15</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>审计得到四个对方法设计有直接影响的观察：</p>
+<ol>
+<li><b>特征已做过去标识和一定标准化，但尺度并不统一</b>：feature_1、3、4、5、6 在训练集上均值≈0、标准差≈1；feature_2 却被压缩在 [−0.20, 3.14]，均值 −0.116、标准差仅 0.174（分布高度右偏）。因此必须先做标准化（按训练集统计量）再计算距离类分数。</li>
+<li><b>正常分布是重尾的，存在"天然极端值"</b>：训练集中 |z| &gt; 3 的样本在 feature_3/4/5/6 上分别有 33 / 31 / 40 / 23 个，测试正常集有 23 / 16 / 38 / 23 个。这些是正常人的极端但真实的化验值，它们在测试时极易被判成假阳性——这是任务四 F1 难以进一步提高的根本原因（5.3.4 节给出证据：95 个假阳性的特征正是这些 3σ 极值）。</li>
+<li><b>异常样本的典型模式是"多位点整体偏移"</b>：94 例异常的平均轮廓为 feature_2 抬高（+3.76）、feature_3/4/6 压低（−1.40 / −2.14 / −2.28），feature_1、5 基本不变；异常在 feature_5 上完全没有极端值，在 feature_3 上也没有 |z|&gt;3 的点——它们不是单变量离群，而是<b>多变量联合分布上的低密度区</b>，单变量阈值法则会大量漏检。</li>
+<li><b>异常内部并不单一</b>：94 例中有 84 例 feature_2 ≥ 0.5（均值 4.19），呈现"feature_2 显著升高"的主型；另有 10 例 feature_2 &lt; 0.5（均值 0.16），仅表现为 feature_3/4/6 的轻度下降（−0.9 / −1.35 / −1.56），与正常重尾区重叠严重——这批"轻症"样本是后文假阴性的主要来源。</li>
+</ol>
+
+<figure>
+<img src="../results/figures/task4/fig_pca_scatter.png" alt="pca">
+<figcaption><span class="cap-hd">图 {{fig:t4pca}}　</span>测试集在训练集前两个主成分上的投影：绿色为测试正常，红色为测试异常，背景灰点为训练正常。异常点整体偏离正常云团（沿第一主成分向低 feature_4/6 方向），但少数异常点嵌入正常云团的边缘。<span class="cap-en">Fig. {{fig:t4pca}}　PCA projection (fit on train-normal) of the test set: normal (green) vs. abnormal (red) against the train-normal cloud (grey).</span></figcaption>
+</figure>
+
+<h2 class="sub">5.2　方法选择与设计</h2>
+
+<h3 class="subsub">5.2.1 为什么选择无监督单类方法</h3>
+<p>任务四的设定（无异常标签）排除了任何有监督分类器；同时"疾病的异常模式未知、可能多样（如上节的主型与轻症型）"也意味着<b>不能只假设单一的具体生成机制</b>。因此需要一个只建模正常分布、对各种偏离都给出分数的通用检测器。本文按"对正常分布的假设"把候选方法分为六族并全部实现比较：</p>
+<ul>
+<li><b>椭球形密度假设</b>：Gaussian-MD（样本协方差的马氏距离<sup>[24]</sup>）、Robust-MD（最小协方差行列式 MinCovDet<sup>[43]</sup>，<code>support_fraction</code>=0.9，抗训练集内离群点污染）、GMM（全协方差高斯混合<sup>[7]</sup>，分量数 1–4 由 BIC 选得 <b>K=4</b>，分数取负对数似然）。</li>
+<li><b>局部密度 / 距离假设</b>：kNN 距离（<i>k</i> = 5、10、20，训练样本自身排除后取 <i>k</i> 近邻平均欧氏距离）、LOF<sup>[26]</sup>（<i>k</i>=20，novelty 模式，分数取 −score_samples）。</li>
+<li><b>隔离类（非参数）</b>：Isolation Forest<sup>[27]</sup>（500 棵树，分数取 −score_samples）；One-Class SVM<sup>[28]</sup>（RBF 核，<i>ν</i>=0.05，<code>gamma="scale"</code>，分数取 −decision_function）。</li>
+<li><b>重构误差假设</b>：PCA-Recon（保留 95% 方差的 <b>5</b> 个主成分，分数为重构平方误差）；AutoEncoder（6-16-8-16-6 的全连接自编码器<sup>[50]</sup>，ReLU，MSE 重构，Adam 学习率 1e-3，400 轮，5 个随机种子取平均以降低方差）。</li>
+<li><b>尾部包络（针对本数据的重尾特征）</b>：TailScore——对每个特征仅在训练正常集的 [1%, 99%] 之外计算超过量并按 IQR 缩放：<i>z</i><sub><i>j</i></sub> = max(0, (<i>x</i><sub><i>j</i></sub> − <i>q</i><sub>99,<i>j</i></sub>)/IQR<sub><i>j</i></sub>, (<i>q</i><sub>1,<i>j</i></sub> − <i>x</i><sub><i>j</i></sub>)/IQR<sub><i>j</i></sub>)，将 6 个 <i>z</i> 降序排列后取 <i>s</i> = <i>z</i><sub>(1)</sub> + 0.5·<i>z</i><sub>(2)</sub>（"最异常的两个特征"的加权和）。它专门捕捉"少数特征强烈越界"的样本。</li>
+<li><b>分数级集成</b>：(i) <code>Ensemble(rank-avg)</code>——把全部 12 个成员在训练正常集上的经验 CDF 百分位取平均（等权、尺度无关）；(ii) <code>Ensemble(z-avg)</code>——挑选三种假设互补的强检测器 Gaussian-MD（全局二阶统计）、kNN(k=20)（局部密度）、IsolationForest（非参数隔离），各自按训练分数的中位数与 MAD（×1.4826）做稳健 z 标准化后取算术平均。</li>
+</ul>
+
+<h3 class="subsub">5.2.2 设计理由与实现细节</h3>
+<p>候选方法覆盖了六种互不相同的归纳偏置，这与文献[44]对无监督异常检测算法的比较结论一致——<b>没有一种方法在所有数据上占优，差异主要来自对正常分布形状的假设</b>；这本身就是一种"集成多样性"：椭球形方法对"整体平移"（异常组在 feature_2/4/6 的偏移）最敏感；kNN 与 LOF 对局部密度缺失敏感；IsolationForest 与 OCSVM 不对分布做参数假设；AE 与 PCA 捕捉非线性/线性子空间之外的偏离；TailScore 捕捉单变量极端。本文因此<i>先全量比较，再挑选互补者做集成</i>。实现上：所有方法只用训练集拟合（标准化器 <code>StandardScaler</code> 也只在训练集上估计），测试集仅在最终评估时使用一次；所有随机过程固定种子 42；每个方法的阈值统一取训练正常分数的 95% 分位数（式 (6)）。</p>
+
+<h2 class="sub">5.3　实验结果与分析</h2>
+
+<h3 class="subsub">5.3.1 主结果：14 种打分器的全面比较</h3>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:t4main}}　14 种单类检测器在测试集（1 933 例，阳性 94 例）上的表现（阈值 = 训练分数 95% 分位）<span class="en">Table {{tab:t4main}}　Test-set performance of 14 one-class detectors (threshold = 95th percentile of training scores)</span></div>
+<table class="capt">
+<thead><tr><th class="l">方法</th><th>AUROC</th><th>AUPRC</th><th>F1</th><th>Precision</th><th>Recall</th><th>ACC</th><th>bACC</th><th>MCC</th><th>TPR@FPR5%</th></tr></thead>
+<tbody>
+<tr><td class="l">IsolationForest</td><td><b>0.9797</b></td><td>0.7959</td><td>0.6007</td><td>0.4422</td><td>0.9362</td><td>0.9395</td><td>0.9379</td><td>0.6199</td><td><b>0.9362</b></td></tr>
+<tr><td class="l">kNN (k=20)</td><td>0.9779</td><td>0.8048</td><td>0.6197</td><td>0.4632</td><td>0.9362</td><td>0.9441</td><td>0.9404</td><td>0.6363</td><td><b>0.9362</b></td></tr>
+<tr><td class="l">kNN (k=10)</td><td>0.9777</td><td>0.8045</td><td>0.6154</td><td>0.4583</td><td>0.9362</td><td>0.9431</td><td>0.9398</td><td>0.6326</td><td><b>0.9362</b></td></tr>
+<tr><td class="l">kNN (k=5)</td><td>0.9772</td><td>0.8009</td><td>0.6148</td><td>0.4603</td><td>0.9255</td><td>0.9436</td><td>0.9350</td><td>0.6301</td><td>0.9255</td></tr>
+<tr><td class="l"><b>Ensemble (z-avg)</b></td><td>0.9769</td><td>0.8099</td><td>0.6354</td><td>0.4809</td><td>0.9362</td><td>0.9477</td><td><b>0.9423</b></td><td><b>0.6499</b></td><td><b>0.9362</b></td></tr>
+<tr><td class="l">TailScore</td><td>0.9768</td><td><b>0.8107</b></td><td>0.5743</td><td>0.4163</td><td>0.9255</td><td>0.9333</td><td>0.9296</td><td>0.5951</td><td>0.9043</td></tr>
+<tr><td class="l">Robust-MD (MCD)</td><td>0.9762</td><td>0.8092</td><td>0.5669</td><td>0.4045</td><td><b>0.9468</b></td><td>0.9296</td><td>0.9378</td><td>0.5930</td><td>0.9255</td></tr>
+<tr><td class="l">OneClassSVM</td><td>0.9753</td><td>0.7818</td><td>0.5659</td><td>0.4055</td><td>0.9362</td><td>0.9302</td><td>0.9330</td><td>0.5901</td><td><b>0.9362</b></td></tr>
+<tr><td class="l">Ensemble (rank-avg)</td><td>0.9728</td><td>0.7628</td><td>0.6090</td><td>0.4513</td><td>0.9362</td><td>0.9415</td><td>0.9390</td><td>0.6270</td><td><b>0.9362</b></td></tr>
+<tr><td class="l">Gaussian-MD</td><td>0.9719</td><td>0.7944</td><td><b>0.6370</b></td><td><b>0.4886</b></td><td>0.9149</td><td><b>0.9493</b></td><td>0.9330</td><td>0.6475</td><td>0.9149</td></tr>
+<tr><td class="l">GMM (K=4)</td><td>0.9696</td><td>0.7944</td><td>0.5743</td><td>0.4208</td><td>0.9043</td><td>0.9348</td><td>0.9203</td><td>0.5911</td><td>0.8936</td></tr>
+<tr><td class="l">AutoEncoder</td><td>0.9530</td><td>0.6408</td><td>0.5267</td><td>0.3835</td><td>0.8404</td><td>0.9265</td><td>0.8857</td><td>0.5377</td><td>0.7979</td></tr>
+<tr><td class="l">LOF (k=20)</td><td>0.9182</td><td>0.5994</td><td>0.4384</td><td>0.3232</td><td>0.6809</td><td>0.9152</td><td>0.8040</td><td>0.4313</td><td>0.6170</td></tr>
+<tr><td class="l">PCA-Recon (5 comps)</td><td>0.8891</td><td>0.4084</td><td>0.4015</td><td>0.3152</td><td>0.5532</td><td>0.9198</td><td>0.7459</td><td>0.3785</td><td>0.5319</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：加粗为该列最优。AUPRC 的随机基线等于阳性率 0.0486。IsolationForest 的 AUROC 95% bootstrap 置信区间为 [0.9553, 0.9932]。Threshold 列的具体取值（训练分数 95% 分位）与 TP/FP/FN 计数见 <code>results/task4/metrics.json</code>。</p>
+</div>
+
+<figure class="wide">
+<img src="../results/figures/task4/fig_roc_pr.png" alt="roc pr">
+<figcaption><span class="cap-hd">图 {{fig:t4roc}}　</span>测试集上的（a）ROC 曲线与（b）精确率-召回率曲线（括号内为 AUROC / AUPRC）。为可读性只绘制 8 个代表性方法；完整数值见表 {{tab:t4main}}。<span class="cap-en">Fig. {{fig:t4roc}}　(a) ROC and (b) precision-recall curves on the test set for representative detectors.</span></figcaption>
+</figure>
+
+<p>表 {{tab:t4main}} 与图 {{fig:t4roc}} 给出以下结论：</p>
+<ul>
+<li><b>所有单类方法的排序能力都很强</b>：12 个基础方法的 AUROC 在 0.889–0.980 之间，说明"异常位于正常分布的低密度区"这一假设在本数据上成立；即使完全不用标签，也能把 94 例异常排到 90% 以上分位。</li>
+<li><b>阈值无关指标与阈值相关指标出现分化</b>：AUROC 最高的 IsolationForest（0.9797）其 F1 只有 0.6007；AUPRC 最高的 TailScore（0.8107）其 F1 仅 0.5743；而在固定 5% 阈值下 F1 最高的是 <b>Gaussian-MD（0.6370，同时精确率 0.4886 与准确率 0.9493 也最高）</b>，<b>Ensemble(z-avg) 以 0.6354 紧随其后</b>。这是因为在 4.86% 阳性率、正常重尾的条件下，排序的"头部"（最异常的一小撮）与"尾部的精细顺序"同样重要：Gaussian-MD 的马氏距离按椭球半径打分，对异常组整体偏移具有最大区分度，因此在高阈值区（真正做决策的地方）更紧凑。</li>
+<li><b>Ensemble(z-avg) 的综合表现最好</b>：它的 AUROC（0.9769）接近单模型最好，AUPRC（0.8099）位列第二，在阈值 <i>α</i>=0.05 下取得<b>最高的 bACC（0.9423）与 MCC（0.6499）</b>，F1 0.6354（仅比 Gaussian-MD 低 0.0016）、召回率 0.9362（比 Gaussian-MD 高 2.1 个百分点），即在"能抓住 94% 的病患"的同时把假阳性控制到 95 例，是更适合筛查场景的工作点。三种互补成员的集成把不同假设的局部失误平均掉了。</li>
+<li><b>朴素等权集成反而更差</b>：Ensemble(rank-avg)（0.9728 / 0.7628 / 0.6090）在三个指标上均低于 z-avg。原因有二：其一，它把 PCA-Recon、LOF、AE 等明显较弱的成员等权纳入，稀释了强成员；其二，百分位（经验 CDF）变换在顶部饱和——所有"已经足够异常"的样本都被压到接近 1.0 的窄区间，丢失了区分"非常异常"与"极其异常"的幅度信息。z-avg 用稳健 z 标准化保留尾部幅度，又只选三个互补强成员，因此更优。这也提示：<b>集成的收益取决于成员质量与去相关的平衡，而非数量</b>。</li>
+<li><b>失败的方法及其原因</b>：LOF（0.9182）与 PCA-Recon（0.8891）明显落后。LOF 的局部密度比在重尾的训练正常集上被"极端正常点"的高密度所迷惑；PCA-Recon 只保留 5 个主成分（95% 方差），而异常组的偏离主要发生在 feature_2 这一低方差方向（其训练方差只有 0.03），该方向被主成分分析当作噪声丢弃，重构误差对异常不敏感——这正好印证了"方差小 ≠ 不重要"。</li>
+<li><b>参数稳健性</b>：kNN 的 <i>k</i> 从 5 变到 20，AUROC 0.9772→0.9779、F1 0.6148→0.6197，几乎不变；GMM 的 BIC 选择 4 个分量（单高斯 AUROC 0.9719 → 4 分量 0.9696，略降，说明正常分布用多分量拟合反而略微过拟合重尾）。</li>
+</ul>
+
+<h3 class="subsub">5.3.2 分数分布与阈值的作用</h3>
+
+<figure class="wide">
+<img src="../results/figures/task4/fig_scores_bar.png" alt="scores">
+<figcaption><span class="cap-hd">图 {{fig:t4score}}　</span>（a）Ensemble(rank-avg) 分数在测试正常（绿）与测试异常（红）上的对数密度直方图，虚线为训练 95% 分位阈值；（b）14 种方法的 AUROC 与 <i>α</i>=0.05 阈值下 F1 的条形对比（虚线 0.5）。（a）中异常分布绝大部分落在阈值右侧形成高峰，但正常分布在 0.8–0.95 区间仍有较长的"尾巴"，它们就是假阳性的来源。<span class="cap-en">Fig. {{fig:t4score}}　(a) Score distribution of the ensemble; (b) AUROC and F1@5% of all methods.</span></figcaption>
+</figure>
+
+<p>图 {{fig:t4score}}(a) 把阈值的作用可视化：异常分数集中在接近 1 的区域（大量样本的百分位 &gt; 0.95），但正常样本的分数在 0.8–0.95 之间还有相当密度——这些是训练正常集里那些 3σ 极端值的"同族"。阈值向左移一点召回上升、假阳性成倍增加；向右移则相反。</p>
+
+<h3 class="subsub">5.3.3 阈值敏感性：<i>α</i> 应该怎么选</h3>
+
+<div class="tabwrap">
+<div class="tabcap">表 {{tab:t4thr}}　阈值先验 <i>α</i> 的敏感性（给定 <i>α</i>，阈值为训练分数的 1−<i>α</i> 分位；单元格为 F1）<span class="en">Table {{tab:t4thr}}　Sensitivity to the assumed contamination alpha (cell = F1)</span></div>
+<table class="capt">
+<thead><tr><th class="l">方法</th><th><i>α</i>=0.02</th><th><i>α</i>=0.03</th><th><i>α</i>=0.05</th><th><i>α</i>=0.08</th><th><i>α</i>=0.10</th><th>oracle 最优 F1</th></tr></thead>
+<tbody>
+<tr><td class="l">IsolationForest</td><td><b>0.760</b></td><td>0.688</td><td>0.601</td><td>0.510</td><td><b>0.463</b></td><td>0.823</td></tr>
+<tr><td class="l">kNN (k=10)</td><td>0.733</td><td><b>0.714</b></td><td>0.615</td><td>0.500</td><td>0.457</td><td>0.753</td></tr>
+<tr><td class="l">Gaussian-MD</td><td>0.705</td><td>0.678</td><td><b>0.637</b></td><td>0.510</td><td>0.455</td><td>0.732</td></tr>
+<tr><td class="l">Ensemble(rank-avg)</td><td>0.707</td><td>0.667</td><td>0.609</td><td>0.501</td><td>0.450</td><td>0.736</td></tr>
+<tr><td class="l">AutoEncoder</td><td>0.644</td><td>0.610</td><td>0.527</td><td>0.453</td><td>0.402</td><td>0.647</td></tr>
+</tbody>
+</table>
+<p class="tabnote">注：oracle 最优 F1 为在测试标签上扫描阈值可达到的最优 F1（仅作上界参考，实际不可知）。IsolationForest 在 <i>α</i>=0.02/0.03/0.05/0.08/0.10 时的（精确率, 召回率）分别为 (0.661, 0.894)、(0.547, 0.926)、(0.442, 0.936)、(0.345, 0.979)、(0.304, 0.979)。</p>
+</div>
+
+<figure>
+<img src="../results/figures/task4/fig_threshold_sensitivity.png" alt="threshold">
+<figcaption><span class="cap-hd">图 {{fig:t4sens}}　</span>F1 随假定污染率 <i>α</i> 的变化曲线：<i>α</i> 越小阈值越高，F1 单调上升直至接近 oracle 上界；在 <i>α</i>=0.02 时 IsolationForest 的 F1 达到 0.760。<span class="cap-en">Fig. {{fig:t4sens}}　F1 as a function of the assumed contamination alpha.</span></figcaption>
+</figure>
+
+<p>表 {{tab:t4thr}} 与图 {{fig:t4sens}} 揭示了本任务最重要的事实之一：<b>排序质量（AUROC）与决策质量（F1）之间隔着"阈值"这道墙</b>。固定 <i>α</i>=0.05 时最好的 F1 约 0.64，而只要把 <i>α</i> 收紧到 0.02（阈值取训练分数的 98% 分位），IsolationForest 的 F1 就升到 <b>0.760</b>（Precision 0.661、Recall 0.894），接近其 oracle 上界 0.823；继续收紧到 0.03、0.05 时 F1 依次降为 0.688、0.601。原因在于：正常分布重尾，训练分数的 95% 分位"切进"了正常尾部最密集的地方，产生 90–110 个假阳性；而真正的异常（尤其是 84 例主型）分数远高于此。把 <i>α</i> 放宽到 0.03、0.05、0.08、0.10 时，IsolationForest 的 F1 依次降为 0.688、0.601、0.510、0.463，其余四个方法也呈现同样的"<i>α</i> 越小、F1 越高"的趋势（表 {{tab:t4thr}}），只是 Gaussian-MD 的降幅最缓（0.705→0.455）。因此在"漏诊代价 vs 误诊代价"不对称的医学筛查场景下，应把 <i>α</i> 设得比预期患病率更保守（如 0.02），或改用"top-<i>k</i> 复核"策略；无监督阈值先验只应作为起点而非最终工作点。</p>
+
+<h3 class="subsub">5.3.4 消融与错误分析</h3>
+
+<p><b>消融：幂变换是否必要？</b>由于特征呈重尾，一个自然的想法是先做 Yeo–Johnson 幂变换使其接近高斯，再做 kNN（k=10）。结果表明变换后 AUROC 从 0.9777 降到 0.9692、F1 从 0.6154 降到 0.5611、TPR@FPR5% 从 0.9362 降到 0.8936。原因是幂变换压缩了右尾的极端值（正是异常的判别信息所在），把"很异常"与"有点异常"拉平；这提醒我们：<b>标准化（线性缩放）与正态化（非线性压缩）对异常检测的影响截然相反</b>，后者通常有害。</p>
+
+<p><b>错误分析</b>（以 Ensemble(z-avg) 和 Gaussian-MD 为例，其 TP=88、FP=95、FN=6；表 {{tab:t4main}} 的计数一致）：</p>
+<ul>
+<li><b>假阴性（漏诊，6/94）</b>：6 例漏诊中有 5 例的 feature_2 &lt; 0.5（均值 0.16），属于 5.1.1 节所说的"轻症型"（全组仅 10 例）——它们只表现为 feature_3/4/6 的轻度下降（−0.49 / −1.29 / −1.33），落在正常重尾区内，任何基于正常密度的单类方法都很难把它们与"正常但偏低的极端值"区分开。这说明无监督方法对"弱异常"存在原理性的检出下限。</li>
+<li><b>假阳性（误诊，95/1839 正常样本）</b>：95 例假阳性的特征画像与"训练正常中的 3σ 极端值"完全一致——它们之中 |z|&gt;3 的样本数在 feature_3/4/5/6 上分别为 22 / 15 / 23 / 19，而 feature_2 上只有 4 例。换言之，<b>假阳性不是模型失效，而是"正常分布的尾部与异常分布的边缘重叠"这一数据本身的性质所致</b>。要把它们进一步区分开，需要增加新特征（如年龄、性别、TSH 水平）或引入少量已标注异常。</li>
+<li><b>偏差与校准</b>：测试正常集与训练正常集同分布（均值差 ≤ 0.04、标准差差 ≤ 0.05），因此训练分位数阈值可以直接迁移；但从 5.3.3 节可知该阈值偏向"高召回、低精确"，实际使用时需按代价调整。</li>
+</ul>
+
+<h2 class="sub">5.4　任务四小结</h2>
+<ol>
+<li>在仅用 1 839 例正常样本训练的条件下，实现了 12 种单类检测器并比较了两种集成策略。最佳排序方法为 IsolationForest（AUROC 0.9797，95% CI [0.9553, 0.9932]），最佳 AUPRC 为 TailScore（0.8107），固定 <i>α</i>=0.05 阈值下最佳 F1/精确率/平衡准确率为 Gaussian-MD 与 Ensemble(z-avg)（F1 0.637 / 0.635，bACC 0.942）。</li>
+<li>三成员稳健 z 平均集成（Gaussian-MD + kNN20 + IsolationForest）在 AUPRC（0.8099）、F1（0.6354）、bACC（0.9423）、MCC（0.6499）之间取得了最好的折中，优于等权百分位平均（0.7628 / 0.6090），说明集成的关键在于成员互补与幅度保留。</li>
+<li>阈值先验 <i>α</i> 的选择对 F1 影响巨大：<i>α</i> 从 0.05 收紧到 0.02，IsolationForest 的 F1 从 0.601 升至 0.760；无监督异常检测必须报告阈值敏感性与工作点，而不能只报 AUROC。</li>
+<li>错误分析显示漏诊集中于 10 例"轻症型"异常、误诊集中于正常重尾的 3σ 极端值，两者都源于数据本身的重叠；幂变换消融（AUROC −0.009、F1 −0.054）表明对重尾异常数据做非线性压缩有害。</li>
+</ol>

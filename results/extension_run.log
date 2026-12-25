@@ -1,0 +1,19 @@
+[ext] image: hazelnut train (250, 2048), zipper train (250, 2048); tabular train (1839, 6), test (1933, 6)
+[ext] fit/cal splits: image (320, 2048)/(80, 2048), tabular (1471, 6)/(368, 6)
+[ext] E1 seed 0: Shared-SVDD: img=0.835 tab=0.780 | Separate-SVDD: img=0.827 tab=0.763
+[ext] E1 seed 1: Shared-SVDD: img=0.904 tab=0.865 | Separate-SVDD: img=0.884 tab=0.834
+[ext] E1 seed 2: Shared-SVDD: img=0.894 tab=0.806 | Separate-SVDD: img=0.877 tab=0.680
+[ext] E1 summary: {'Shared-SVDD': {'hazelnut': {'AUROC': {'mean': 0.8527777777777779, 'std': 0.020831481399169672}, 'AUPRC': {'mean': 0.7247274276376293, 'std': 0.016336591495912146}, 'F1': {'mean': 0.6749871001031992, 'std': 0.03159829655532997}}, 'zipper': {'AUROC': {'mean': 0.9020833333333332, 'std': 0.04050462936504914}, 'AUPRC': {'mean': 0.8527024100059063, 'std': 0.033820304048185056}, 'F1': {'mean': 0.5191387559808612, 'std': 0.08893603012172778}}, 'thyroid': {'AUROC': {'mean': 0.8172437996289997, 'std': 0.03567967535670882}, 'AUPRC': {'mean': 0.1474533044097447, 'std': 0.02296457019044762}, 'F1': {'mean': 0.2211715806139127, 'std': 0.05844137364407412}}, 'image_macro': {'AUROC': {'mean': 0.8774305555555557, 'std': 0.030582847659883734}, 'AUPRC': {'mean': 0.7887149188217678, 'std': 0.023838631864999595}, 'F1': {'mean': 0.5970629280420302, 'std': 0.028878227772012283}}}, 'Separate-SVDD': {'hazelnut': {'AUROC': {'mean': 0.8483333333333333, 'std': 0.020548046676563275}, 'AUPRC': {'mean': 0.7134420133473292, 'std': 0.044374230390599324}, 'F1': {'mean': 0.668305171530978, 'std': 0.03313164608932507}}, 'zipper': {'AUROC': {'mean': 0.8770833333333332, 'std': 0.03104096755364867}, 'AUPRC': {'mean': 0.8438172747489467, 'std': 0.03175948660511788}, 'F1': {'mean': 0.4126984126984126, 'std': 0.1122391716169123}}, 'thyroid': {'AUROC': {'mean': 0.7589385227093047, 'std': 0.06294773534724464}, 'AUPRC': {'mean': 0.11857532521318648, 'std': 0.030106593969628018}, 'F1': {'mean': 0.15169297487452424, 'std': 0.06272773867473451}}, 'image_macro': {'AUROC': {'mean': 0.8627083333333333, 'std': 0.02505376163816974}, 'AUPRC': {'mean': 0.778629644048138, 'std': 0.03785354406519494}, 'F1': {'mean': 0.5405017921146954, 'std': 0.04297788469354434}}}}
+
+[ext] E2 conformal decision layer
+  [tabular] Gaussian-MD(LedoitWolf)  AUROC=0.9724  a=0.05: FPR=0.049 TPR=0.936 | a=0.10: FPR=0.113 TPR=0.947
+  [tabular] kNN(k=20)                AUROC=0.9779  a=0.05: FPR=0.046 TPR=0.936 | a=0.10: FPR=0.107 TPR=0.979
+  [tabular] IsolationForest          AUROC=0.9797  a=0.05: FPR=0.059 TPR=0.936 | a=0.10: FPR=0.111 TPR=0.979
+  [tabular] Shared-SVDD              AUROC=0.7801  a=0.05: FPR=0.076 TPR=0.266 | a=0.10: FPR=0.126 TPR=0.394
+  [image]   kNN[resnet50]            a=0.05: hazelnut: FPR=0.025 TPR=0.733, zipper: FPR=0.094 TPR=0.600 | a=0.10: hazelnut: FPR=0.100 TPR=0.933, zipper: FPR=0.125 TPR=0.667
+  [image]   PaDiM                    a=0.05: hazelnut: FPR=0.050 TPR=0.400, zipper: FPR=0.062 TPR=0.333 | a=0.10: hazelnut: FPR=0.050 TPR=0.733, zipper: FPR=0.156 TPR=0.467
+  [image]   LinProbe[resnet50]       a=0.05: hazelnut: FPR=0.450 TPR=0.933, zipper: FPR=0.000 TPR=0.867 | a=0.10: hazelnut: FPR=0.700 TPR=1.000, zipper: FPR=0.062 TPR=1.000
+  [image]   FT-ResNet18              a=0.05: hazelnut: FPR=0.025 TPR=1.000, zipper: FPR=0.062 TPR=1.000 | a=0.10: hazelnut: FPR=0.025 TPR=1.000, zipper: FPR=0.188 TPR=1.000
+  [image]   Hybrid(fused)            a=0.05: hazelnut: FPR=0.025 TPR=1.000, zipper: FPR=0.062 TPR=1.000 | a=0.10: hazelnut: FPR=0.025 TPR=1.000, zipper: FPR=0.188 TPR=1.000
+  [image]   Shared-SVDD              a=0.05: hazelnut: FPR=0.150 TPR=0.600, zipper: FPR=0.000 TPR=0.467 | a=0.10: hazelnut: FPR=0.150 TPR=0.600, zipper: FPR=0.219 TPR=0.733
+[ext] done; figures -> C:\Users\jiadinglele\Doubao\chats\2026-12-25\new-chat-1\DM2026\results\figures\extension

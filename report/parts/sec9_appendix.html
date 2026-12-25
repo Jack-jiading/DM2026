@@ -1,0 +1,52 @@
+<div class="span-all" style="break-before: page; page-break-before: always">
+<h1 class="sec">附录　分工说明与仓库说明</h1>
+
+<h2 class="sub">A.1　分工说明</h2>
+<p class="small noindent">本作业由本人独立完成，全部任务模块的工作量百分比如表 A1 所示，另有单独的分工说明 PDF 随报告一并提交。</p>
+
+<div class="tabwrap">
+<div class="tabcap">附表 1　成员分工与工作量百分比<span class="en">Table A1　Division of work</span></div>
+<table class="capt">
+<colgroup><col style="width:11%"><col style="width:17%"><col style="width:58%"><col style="width:14%"></colgroup>
+<thead><tr><th class="l">成员</th><th>学号</th><th class="l">承担的工作内容</th><th>工作量占比</th></tr></thead>
+<tbody>
+<tr><td class="l">{{m1.name}}</td><td>{{m1.id}}</td><td class="l">{{m1.work}}</td><td>{{m1.pct}}%</td></tr>
+<tr><td class="l"><b>合计</b></td><td></td><td class="l">——</td><td><b>100%</b></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 class="sub">A.2　代码仓库目录结构</h2>
+<p class="small noindent" style="font-family:Consolas,monospace; line-height:1.45; text-indent:0">
+DM2026/<br>
+├── README.md　　　　　　　　环境配置、数据放置、运行方式与结果索引<br>
+├── requirements.txt　　　　　依赖及版本<br>
+├── data/　　　　　　　　　　原始数据（Cluster/、Image_Anomaly_Detection/、thyroid/、weather.csv；不随仓库分发）<br>
+├── src/dm2026/<br>
+│　　├── common.py　　　　　　公共工具：路径、随机种子、评价指标、bootstrap、作图风格<br>
+│　　├── task1_cluster.py　　　任务一：特征 × 后处理 × 聚类实验、K 选择、噪声边际<br>
+│　　├── task2_anomaly.py　　　任务二：冻结嵌入、PaDiM、线性探针、微调 ResNet18、融合<br>
+│　　├── task3_forecast.py　　 任务三：清洗、残差锚定、Ridge/LightGBM/深度模型/集成/区间<br>
+│　　├── task4_thyroid.py　　　任务四：12 种单类检测器、两种集成、阈值与消融<br>
+│　　└── extension_unified.py　拓展一：UniSVDD（E1）与统一共形决策层（E2）<br>
+├── scripts/　　　　　　　　　补充分析与作图脚本（extra_figs_task1.py、extra_figs_task2.py、fig_framework.py）<br>
+├── results/<br>
+│　　├── task1 … task4、extension/　　各自 metrics.json、scores、特征缓存<br>
+│　　├── figures/task1 … extension/　　全部插图（PNG）<br>
+│　　└── taskN_run.log　　　　　　　　　各脚本的完整运行日志<br>
+└── report/　　　　　　　　　本报告的 HTML 源、样式与 PDF
+</p>
+
+<h2 class="sub">A.3　复现命令</h2>
+<p class="small" style="text-indent:0">环境：Python 3.13，<code>pip install -r requirements.txt</code>；数据放置为 <code>data/Cluster/</code>、<code>data/Image_Anomaly_Detection/</code>、<code>data/thyroid/</code>、<code>data/weather.csv</code>（或设置环境变量 <code>DM2026_DATA</code>）。在仓库根目录依次执行：</p>
+<p class="small" style="text-indent:0; font-family:Consolas,monospace; line-height:1.55">
+$env:PYTHONPATH="src"　（Linux/macOS：export PYTHONPATH=src）<br>
+python -m dm2026.task1_cluster　　　# 任务一，约 10 min（CPU，首次需下载预训练权重）<br>
+python -m dm2026.task2_anomaly　　　# 任务二，约 20–30 min（CPU，含 ResNet18 5 折微调）<br>
+python -m dm2026.task3_forecast　　 # 任务三，约 3 min<br>
+python -m dm2026.task4_thyroid　　　# 任务四，约 1 min<br>
+python -m dm2026.extension_unified　# 拓展一，约 1 min（依赖任务二、四的中间结果）<br>
+python report/build_report.py　　　　# 由 HTML 重新生成本报告 PDF（需本机 Chrome）
+</p>
+<p class="small" style="text-indent:0">所有脚本把指标写入 <code>results/&lt;task&gt;/metrics.json</code>、把分数写入 <code>*.npz</code>、把图写入 <code>results/figures/&lt;task&gt;/</code>，并将关键结果打印到标准输出（重定向到 <code>results/&lt;task&gt;_run.log</code>）。固定随机种子 42，重复运行结果一致（浮点末位除外）。</p>
+</div>

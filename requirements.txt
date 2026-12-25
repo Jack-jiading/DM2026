@@ -1,0 +1,28 @@
+# Core numeric / ML
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2
+scikit-learn>=1.5
+scikit-image>=0.24
+joblib>=1.4
+statsmodels>=0.14
+lightgbm>=4.3
+
+# Deep learning (CPU is sufficient; no GPU required)
+torch>=2.4
+torchvision>=0.19
+timm>=1.0
+
+# Plotting
+matplotlib>=3.9
+seaborn>=0.13
+pillow>=10.0
+
+# Report building (HTML -> PDF via local Chrome)
+playwright>=1.50
+
+# Versions actually used for the reported results (Python 3.13, Windows 11, CPU only):
+#   numpy 2.5.5, scipy 1.18.1, pandas 3.1.2, scikit-learn 1.10.0, scikit-image 0.26.0,
+#   joblib 1.6.0, statsmodels 0.15.0, lightgbm 4.7.0, xgboost 3.5.0,
+#   torch 2.9.1+cpu, torchvision 0.24.1+cpu, timm 1.0.32,
+#   matplotlib 3.11.2, seaborn 0.13.2, pillow 13.0.0, playwright 1.66.1
