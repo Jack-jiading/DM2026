@@ -2,7 +2,9 @@
 
 四个必做任务（图像无监督聚类、图像异常检测、时间序列预测、无监督疾病判断）与拓展一（跨模态异常检测）的完整代码、实验与报告。作者：贾丁（北京航空航天大学 计算机学院，学号 24182624），独立完成。
 
-- 代码仓库链接：`待填写（推送到 GitHub / GitLab 后粘贴仓库地址）`
+> Data Mining 2026 course project (BUAA): image clustering (DINOv2+KMeans, ACC 1.000), image anomaly detection (15 detectors, AUROC 1.000), CO2 forecasting (LightGBM, R2 0.980), one-class thyroid detection (AUROC 0.980), and a unified cross-modal anomaly detection framework (shared-trunk UniSVDD + conformal layer). Code, results, 32-page report.
+
+- 代码仓库链接：https://github.com/Jack-jiading/DM2026
 - 报告 PDF：`report/数据挖掘导论2026课程大作业_报告.pdf`（HTML 源：`report/report.html`，由 `report/build_report.py` 生成）
 - 分工说明 PDF：`report/数据挖掘导论2026课程大作业_分工说明.pdf`（由 `report/make_division_pdf.py` 依据 `report/members.json` 生成）
 - 全部实验仅用 **CPU** 完成（Intel i9-14900HX，32 GB RAM，Windows 11，Python 3.13）
